@@ -1,0 +1,8 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="31" height="31" viewBox="0 0 31 31" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="x/Checkbox">
+<path d="M28.5 2.5V24C28.5 26.4853 26.4853 28.5 24 28.5H2.5V2.5H28.5Z" fill="white"/>
+<path d="M28.5 2.5V24C28.5 26.4853 26.4853 28.5 24 28.5H2.5V2.5H28.5Z" stroke="white" stroke-width="5"/>
+<path id="BG" d="M6 10C6 7.79086 7.79086 6 10 6H20C22.2091 6 24 7.79086 24 10V20C24 22.2091 22.2091 24 20 24H10C7.79086 24 6 22.2091 6 20V10Z" fill="#141414"/>
+<path id="faint" d="M21.4131 11.3609L13.5788 19.7979L8.58984 15.5217L9.89143 14.0032L13.421 17.0286L19.9475 10L21.4131 11.3609Z" fill-rule="evenodd" clip-rule="evenodd" fill="white"/>
+</g>
+</svg>

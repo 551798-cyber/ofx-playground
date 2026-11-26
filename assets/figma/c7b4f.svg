@@ -1,0 +1,32 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="17.3488" height="17.3488" viewBox="0 0 17.3488 17.3488" fill="none" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="Group 1948755878" filter="url(#filter0_i_0_1166)">
+<g id="Ellipse 3193">
+<circle cx="8.67439" cy="8.67439" r="8.67439" fill="#965EEB"/>
+<circle cx="8.67439" cy="8.67439" r="8.67439" fill="url(#paint0_linear_0_1166)" fill-opacity="0.7"/>
+</g>
+<g id="Ellipse 3194">
+<use xlink:href="#stroke0_0_1166" fill="#965EEB"/>
+<use xlink:href="#stroke0_0_1166" fill="url(#paint1_linear_0_1166)"/>
+</g>
+</g>
+<defs>
+<filter id="filter0_i_0_1166" x="0" y="0" width="17.3488" height="17.3488" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+<feOffset dx="0.160627" dy="0.160627"/>
+<feComposite in2="hardAlpha" operator="arithmetic" k2="-1" k3="1"/>
+<feColorMatrix type="matrix" values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1 0"/>
+<feBlend mode="normal" in2="shape" result="effect1_innerShadow_0_1166"/>
+</filter>
+<linearGradient id="paint0_linear_0_1166" x1="8.67259" y1="0" x2="8.67259" y2="17.3488" gradientUnits="userSpaceOnUse">
+<stop stop-color="#FFC7EC"/>
+<stop offset="1" stop-color="#965EEB"/>
+</linearGradient>
+<linearGradient id="paint1_linear_0_1166" x1="8.67439" y1="5.78293" x2="15.9031" y2="5.78293" gradientUnits="userSpaceOnUse">
+<stop stop-opacity="0.7"/>
+<stop offset="1" stop-opacity="0.2"/>
+</linearGradient>
+<path id="stroke0_0_1166" d="M8.67439 0C10.0433 1.63241e-08 11.3928 0.32398 12.6125 0.945452C13.8322 1.56692 14.8875 2.46824 15.6921 3.57571L8.67439 8.67439V0Z"/>
+</defs>
+</svg>

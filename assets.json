@@ -1,0 +1,1417 @@
+{
+  "version": 1,
+  "assets": [
+    {
+      "id": "chat-reference",
+      "path": "assets/interactions/chat-reference.png",
+      "kind": "image",
+      "used": true
+    },
+    {
+      "id": "favorite-reference",
+      "path": "assets/interactions/favorite-reference.png",
+      "kind": "image",
+      "used": true
+    },
+    {
+      "id": "rec-0271",
+      "path": "assets/listing/IMG_0271.PNG",
+      "kind": "image",
+      "used": true
+    },
+    {
+      "id": "rec-0272",
+      "path": "assets/listing/IMG_0272.PNG",
+      "kind": "image",
+      "used": true
+    },
+    {
+      "id": "rec-0274",
+      "path": "assets/listing/IMG_0274.PNG",
+      "kind": "image",
+      "used": true
+    },
+    {
+      "id": "rec-0275",
+      "path": "assets/listing/IMG_0275.PNG",
+      "kind": "image",
+      "used": true
+    },
+    {
+      "id": "rec-0276",
+      "path": "assets/listing/IMG_0276.PNG",
+      "kind": "image",
+      "used": true
+    },
+    {
+      "id": "rec-0277",
+      "path": "assets/listing/IMG_0277.PNG",
+      "kind": "image",
+      "used": true
+    },
+    {
+      "id": "rec-0278",
+      "path": "assets/listing/IMG_0278.PNG",
+      "kind": "image",
+      "used": true
+    },
+    {
+      "id": "rec-0282",
+      "path": "assets/listing/IMG_0282.PNG",
+      "kind": "image",
+      "used": true
+    },
+    {
+      "id": "catalog-premiata-laces",
+      "path": "assets/catalog/premiata-laces.png",
+      "kind": "image",
+      "used": true
+    },
+    {
+      "id": "catalog-flat-laces",
+      "path": "assets/catalog/flat-laces.png",
+      "kind": "image",
+      "used": true
+    },
+    {
+      "id": "catalog-textile-dye",
+      "path": "assets/catalog/textile-dye.png",
+      "kind": "image",
+      "used": true
+    },
+    {
+      "id": "catalog-tarrago",
+      "path": "assets/catalog/tarrago.png",
+      "kind": "image",
+      "used": true
+    },
+    {
+      "id": "catalog-master",
+      "path": "assets/catalog/master.png",
+      "kind": "image",
+      "used": true
+    },
+    {
+      "id": "catalog-nike-black",
+      "path": "assets/catalog/nike-black.png",
+      "kind": "image",
+      "used": true
+    },
+    {
+      "id": "catalog-adidas",
+      "path": "assets/catalog/adidas.png",
+      "kind": "image",
+      "used": true
+    },
+    {
+      "id": "delivery-modes-pin.svg",
+      "path": "assets/delivery-modes/pin.svg",
+      "kind": "image",
+      "used": true
+    },
+    {
+      "id": "delivery-modes-seller-pin.svg",
+      "path": "assets/delivery-modes/seller-pin.svg",
+      "kind": "image",
+      "used": true
+    },
+    {
+      "id": "delivery-modes-metro.svg",
+      "path": "assets/delivery-modes/metro.svg",
+      "kind": "image",
+      "used": true
+    },
+    {
+      "id": "delivery-modes-walk.svg",
+      "path": "assets/delivery-modes/walk.svg",
+      "kind": "image",
+      "used": true
+    },
+    {
+      "id": "delivery-modes-copy.svg",
+      "path": "assets/delivery-modes/copy.svg",
+      "kind": "image",
+      "used": true
+    },
+    {
+      "id": "delivery-modes-location.svg",
+      "path": "assets/delivery-modes/location.svg",
+      "kind": "image",
+      "used": true
+    },
+    {
+      "id": "bundle-coat",
+      "path": "assets/bundle/coat.png",
+      "kind": "image",
+      "used": false
+    },
+    {
+      "id": "bundle-pants",
+      "path": "assets/bundle/pants.jpg",
+      "kind": "image",
+      "used": false
+    },
+    {
+      "id": "bundle-rating",
+      "path": "assets/bundle/rating.svg",
+      "kind": "image",
+      "used": false
+    },
+    {
+      "id": "bundle-back",
+      "path": "assets/bundle/back.svg",
+      "kind": "image",
+      "used": false
+    },
+    {
+      "id": "info-save-background.png",
+      "path": "assets/info/save-background.png",
+      "kind": "image",
+      "used": true
+    },
+    {
+      "id": "info-save-hero.png",
+      "path": "assets/info/save-hero.png",
+      "kind": "image",
+      "used": true
+    },
+    {
+      "id": "info-bonus-banner.png",
+      "path": "assets/info/bonus-banner.png",
+      "kind": "image",
+      "used": true
+    },
+    {
+      "id": "info-close.svg",
+      "path": "assets/info/close.svg",
+      "kind": "image",
+      "used": true
+    },
+    {
+      "id": "info-850bc.svg",
+      "path": "assets/info/850bc.svg",
+      "kind": "image",
+      "used": true
+    },
+    {
+      "id": "info-a6f56.svg",
+      "path": "assets/info/a6f56.svg",
+      "kind": "image",
+      "used": true
+    },
+    {
+      "id": "info-b69d1.svg",
+      "path": "assets/info/b69d1.svg",
+      "kind": "image",
+      "used": true
+    },
+    {
+      "id": "payment-115e7.svg",
+      "path": "assets/payment/115e7.svg",
+      "kind": "image",
+      "used": true
+    },
+    {
+      "id": "payment-26733.svg",
+      "path": "assets/payment/26733.svg",
+      "kind": "image",
+      "used": true
+    },
+    {
+      "id": "payment-5d093.svg",
+      "path": "assets/payment/5d093.svg",
+      "kind": "image",
+      "used": true
+    },
+    {
+      "id": "payment-85ab0.svg",
+      "path": "assets/payment/85ab0.svg",
+      "kind": "image",
+      "used": true
+    },
+    {
+      "id": "payment-af960.svg",
+      "path": "assets/payment/af960.svg",
+      "kind": "image",
+      "used": true
+    },
+    {
+      "id": "payment-cash-reference",
+      "path": "assets/payment/methods-reference.png",
+      "kind": "image",
+      "used": true
+    },
+    {
+      "id": "payment-e6483.svg",
+      "path": "assets/payment/e6483.svg",
+      "kind": "image",
+      "used": true
+    },
+    {
+      "id": "payment-f21ac.svg",
+      "path": "assets/payment/f21ac.svg",
+      "kind": "image",
+      "used": true
+    },
+    {
+      "id": "04912.svg",
+      "path": "assets/04912.svg",
+      "kind": "image",
+      "used": true
+    },
+    {
+      "id": "06527.svg",
+      "path": "assets/06527.svg",
+      "kind": "image",
+      "used": true
+    },
+    {
+      "id": "08eba.svg",
+      "path": "assets/08eba.svg",
+      "kind": "image",
+      "used": true
+    },
+    {
+      "id": "0fd6b.svg",
+      "path": "assets/0fd6b.svg",
+      "kind": "image",
+      "used": true
+    },
+    {
+      "id": "126b9.svg",
+      "path": "assets/126b9.svg",
+      "kind": "image",
+      "used": true
+    },
+    {
+      "id": "14405.svg",
+      "path": "assets/14405.svg",
+      "kind": "image",
+      "used": true
+    },
+    {
+      "id": "1be5a.jpg",
+      "path": "assets/1be5a.jpg",
+      "kind": "image",
+      "used": true
+    },
+    {
+      "id": "29bf1.svg",
+      "path": "assets/29bf1.svg",
+      "kind": "image",
+      "used": true
+    },
+    {
+      "id": "38b88.svg",
+      "path": "assets/38b88.svg",
+      "kind": "image",
+      "used": true
+    },
+    {
+      "id": "38ff4.svg",
+      "path": "assets/38ff4.svg",
+      "kind": "image",
+      "used": true
+    },
+    {
+      "id": "40697.png",
+      "path": "assets/40697.png",
+      "kind": "image",
+      "used": true
+    },
+    {
+      "id": "40866.svg",
+      "path": "assets/40866.svg",
+      "kind": "image",
+      "used": true
+    },
+    {
+      "id": "4226f.svg",
+      "path": "assets/4226f.svg",
+      "kind": "image",
+      "used": true
+    },
+    {
+      "id": "44fea.jpg",
+      "path": "assets/44fea.jpg",
+      "kind": "image",
+      "used": true
+    },
+    {
+      "id": "47ca6.svg",
+      "path": "assets/47ca6.svg",
+      "kind": "image",
+      "used": true
+    },
+    {
+      "id": "4e51c.svg",
+      "path": "assets/4e51c.svg",
+      "kind": "image",
+      "used": true
+    },
+    {
+      "id": "4f8d0.svg",
+      "path": "assets/4f8d0.svg",
+      "kind": "image",
+      "used": true
+    },
+    {
+      "id": "60d3d.png",
+      "path": "assets/60d3d.png",
+      "kind": "image",
+      "used": true
+    },
+    {
+      "id": "616e0.png",
+      "path": "assets/616e0.png",
+      "kind": "image",
+      "used": true
+    },
+    {
+      "id": "61cb0.svg",
+      "path": "assets/61cb0.svg",
+      "kind": "image",
+      "used": true
+    },
+    {
+      "id": "639c9.png",
+      "path": "assets/639c9.png",
+      "kind": "image",
+      "used": true
+    },
+    {
+      "id": "69620.svg",
+      "path": "assets/69620.svg",
+      "kind": "image",
+      "used": true
+    },
+    {
+      "id": "6c449.png",
+      "path": "assets/6c449.png",
+      "kind": "image",
+      "used": true
+    },
+    {
+      "id": "6cfc3.png",
+      "path": "assets/6cfc3.png",
+      "kind": "image",
+      "used": true
+    },
+    {
+      "id": "75c0d.svg",
+      "path": "assets/75c0d.svg",
+      "kind": "image",
+      "used": true
+    },
+    {
+      "id": "774cb.svg",
+      "path": "assets/774cb.svg",
+      "kind": "image",
+      "used": true
+    },
+    {
+      "id": "77eaa.png",
+      "path": "assets/77eaa.png",
+      "kind": "image",
+      "used": true
+    },
+    {
+      "id": "84108.svg",
+      "path": "assets/84108.svg",
+      "kind": "image",
+      "used": true
+    },
+    {
+      "id": "8ca06.svg",
+      "path": "assets/8ca06.svg",
+      "kind": "image",
+      "used": false
+    },
+    {
+      "id": "93c6e.svg",
+      "path": "assets/93c6e.svg",
+      "kind": "image",
+      "used": true
+    },
+    {
+      "id": "96df1.png",
+      "path": "assets/96df1.png",
+      "kind": "image",
+      "used": true
+    },
+    {
+      "id": "99e1b.png",
+      "path": "assets/99e1b.png",
+      "kind": "image",
+      "used": true
+    },
+    {
+      "id": "9c494.svg",
+      "path": "assets/9c494.svg",
+      "kind": "image",
+      "used": true
+    },
+    {
+      "id": "9eab2.svg",
+      "path": "assets/9eab2.svg",
+      "kind": "image",
+      "used": true
+    },
+    {
+      "id": "anchor-1-175.svg",
+      "path": "assets/anchor-1-175.svg",
+      "kind": "image",
+      "used": true
+    },
+    {
+      "id": "anchor-1-2268.svg",
+      "path": "assets/anchor-1-2268.svg",
+      "kind": "image",
+      "used": true
+    },
+    {
+      "id": "anchor-1-2315.svg",
+      "path": "assets/anchor-1-2315.svg",
+      "kind": "image",
+      "used": true
+    },
+    {
+      "id": "anchor-1-2325.svg",
+      "path": "assets/anchor-1-2325.svg",
+      "kind": "image",
+      "used": true
+    },
+    {
+      "id": "b3485.svg",
+      "path": "assets/b3485.svg",
+      "kind": "image",
+      "used": true
+    },
+    {
+      "id": "b764d.svg",
+      "path": "assets/b764d.svg",
+      "kind": "image",
+      "used": true
+    },
+    {
+      "id": "b90f5.svg",
+      "path": "assets/b90f5.svg",
+      "kind": "image",
+      "used": true
+    },
+    {
+      "id": "b9b18.svg",
+      "path": "assets/b9b18.svg",
+      "kind": "image",
+      "used": true
+    },
+    {
+      "id": "bce16.png",
+      "path": "assets/bce16.png",
+      "kind": "image",
+      "used": true
+    },
+    {
+      "id": "c3ed6.png",
+      "path": "assets/c3ed6.png",
+      "kind": "image",
+      "used": true
+    },
+    {
+      "id": "caa9b.svg",
+      "path": "assets/caa9b.svg",
+      "kind": "image",
+      "used": true
+    },
+    {
+      "id": "d0a2e.jpg",
+      "path": "assets/d0a2e.jpg",
+      "kind": "image",
+      "used": true
+    },
+    {
+      "id": "d2236.svg",
+      "path": "assets/d2236.svg",
+      "kind": "image",
+      "used": true
+    },
+    {
+      "id": "def63.svg",
+      "path": "assets/def63.svg",
+      "kind": "image",
+      "used": true
+    },
+    {
+      "id": "e0764.svg",
+      "path": "assets/e0764.svg",
+      "kind": "image",
+      "used": true
+    },
+    {
+      "id": "e3120.png",
+      "path": "assets/e3120.png",
+      "kind": "image",
+      "used": true
+    },
+    {
+      "id": "f20b4.svg",
+      "path": "assets/f20b4.svg",
+      "kind": "image",
+      "used": true
+    },
+    {
+      "id": "font-regular",
+      "path": "assets/prototype-regular.ttf",
+      "kind": "font",
+      "used": false,
+      "family": "Avito Mobile Sans"
+    },
+    {
+      "id": "font-bold",
+      "path": "assets/prototype-bold.ttf",
+      "kind": "font",
+      "used": false,
+      "family": "Avito Mobile Sans"
+    },
+    {
+      "id": "font-avito-text-400",
+      "path": "assets/fonts/AvitoSansText-Regular.woff2",
+      "kind": "font",
+      "used": true,
+      "family": "Avito Sans Text",
+      "weight": 400
+    },
+    {
+      "id": "font-avito-text-500",
+      "path": "assets/fonts/AvitoSansText-Medium.woff2",
+      "kind": "font",
+      "used": true,
+      "family": "Avito Sans Text",
+      "weight": 500
+    },
+    {
+      "id": "font-avito-text-600",
+      "path": "assets/fonts/AvitoSansText-SemiBold.woff2",
+      "kind": "font",
+      "used": true,
+      "family": "Avito Sans Text",
+      "weight": 600
+    },
+    {
+      "id": "font-avito-text-800",
+      "path": "assets/fonts/AvitoSansText-ExtraBold.woff2",
+      "kind": "font",
+      "used": true,
+      "family": "Avito Sans Text",
+      "weight": 800
+    },
+    {
+      "id": "font-avito-display-800",
+      "path": "assets/fonts/AvitoSansDisplay-ExtraBold.woff2",
+      "kind": "font",
+      "used": true,
+      "family": "Avito Sans Display",
+      "weight": 800
+    },
+    {
+      "id": "listing-241",
+      "path": "assets/listing/IMG_0241.PNG",
+      "kind": "image",
+      "used": true
+    },
+    {
+      "id": "listing-242",
+      "path": "assets/listing/IMG_0242.PNG",
+      "kind": "image",
+      "used": true
+    },
+    {
+      "id": "listing-244",
+      "path": "assets/listing/IMG_0244.PNG",
+      "kind": "image",
+      "used": true
+    },
+    {
+      "id": "listing-245",
+      "path": "assets/listing/IMG_0245.PNG",
+      "kind": "image",
+      "used": true
+    },
+    {
+      "id": "listing-247",
+      "path": "assets/listing/IMG_0247.PNG",
+      "kind": "image",
+      "used": true
+    },
+    {
+      "id": "listing-248",
+      "path": "assets/listing/IMG_0248.PNG",
+      "kind": "image",
+      "used": true
+    },
+    {
+      "id": "listing-249",
+      "path": "assets/listing/IMG_0249.PNG",
+      "kind": "image",
+      "used": true
+    },
+    {
+      "id": "listing-250",
+      "path": "assets/listing/IMG_0250.PNG",
+      "kind": "image",
+      "used": true
+    },
+    {
+      "id": "listing-251",
+      "path": "assets/listing/IMG_0251.PNG",
+      "kind": "image",
+      "used": true
+    },
+    {
+      "id": "delivery-38e5e.png",
+      "path": "assets/delivery/38e5e.png",
+      "kind": "image",
+      "used": true
+    },
+    {
+      "id": "delivery-56c9e.png",
+      "path": "assets/delivery/56c9e.png",
+      "kind": "image",
+      "used": true
+    },
+    {
+      "id": "delivery-139e1.png",
+      "path": "assets/delivery/139e1.png",
+      "kind": "image",
+      "used": true
+    },
+    {
+      "id": "delivery-497e1.svg",
+      "path": "assets/delivery/497e1.svg",
+      "kind": "image",
+      "used": true
+    },
+    {
+      "id": "delivery-2002d.svg",
+      "path": "assets/delivery/2002d.svg",
+      "kind": "image",
+      "used": true
+    },
+    {
+      "id": "delivery-f5b4a.svg",
+      "path": "assets/delivery/f5b4a.svg",
+      "kind": "image",
+      "used": true
+    },
+    {
+      "id": "delivery-23189.svg",
+      "path": "assets/delivery/23189.svg",
+      "kind": "image",
+      "used": true
+    },
+    {
+      "id": "delivery-e53e8.svg",
+      "path": "assets/delivery/e53e8.svg",
+      "kind": "image",
+      "used": true
+    },
+    {
+      "id": "delivery-add.svg",
+      "path": "assets/delivery/add.svg",
+      "kind": "image",
+      "used": true
+    },
+    {
+      "id": "summary-arrow-red",
+      "path": "assets/summary/arrow-red.svg",
+      "kind": "image",
+      "used": true
+    },
+    {
+      "id": "q1-11f29",
+      "path": "assets/q1-card/11f29.svg",
+      "kind": "image",
+      "used": true,
+      "logical": [
+        24.0,
+        23.9961
+      ],
+      "physical": [
+        24,
+        24
+      ],
+      "scale": 1,
+      "source": {
+        "fileKey": "u3NSsvXRsTphMe0Jh4icTF",
+        "nodeId": "40:31166",
+        "originalName": "11f29.svg"
+      },
+      "review": "agent-checked"
+    },
+    {
+      "id": "q1-23dc0",
+      "path": "assets/q1-card/23dc0.svg",
+      "kind": "image",
+      "used": true,
+      "logical": [
+        66.314,
+        13.5767
+      ],
+      "physical": [
+        66,
+        14
+      ],
+      "scale": 1,
+      "source": {
+        "fileKey": "u3NSsvXRsTphMe0Jh4icTF",
+        "nodeId": "40:31166",
+        "originalName": "23dc0.svg"
+      },
+      "review": "agent-checked"
+    },
+    {
+      "id": "q1-25e29",
+      "path": "assets/q1-card/25e29.svg",
+      "kind": "image",
+      "used": true,
+      "logical": [
+        24.0,
+        24.0
+      ],
+      "physical": [
+        24,
+        24
+      ],
+      "scale": 1,
+      "source": {
+        "fileKey": "u3NSsvXRsTphMe0Jh4icTF",
+        "nodeId": "40:31166",
+        "originalName": "25e29.svg"
+      },
+      "review": "agent-checked"
+    },
+    {
+      "id": "q1-3c33f",
+      "path": "assets/q1-card/3c33f.svg",
+      "kind": "image",
+      "used": true,
+      "logical": [
+        16.0,
+        16.0
+      ],
+      "physical": [
+        16,
+        16
+      ],
+      "scale": 1,
+      "source": {
+        "fileKey": "u3NSsvXRsTphMe0Jh4icTF",
+        "nodeId": "40:31166",
+        "originalName": "3c33f.svg"
+      },
+      "review": "agent-checked"
+    },
+    {
+      "id": "q1-499ac",
+      "path": "assets/q1-card/499ac.svg",
+      "kind": "image",
+      "used": true,
+      "logical": [
+        20.0,
+        20.0
+      ],
+      "physical": [
+        20,
+        20
+      ],
+      "scale": 1,
+      "source": {
+        "fileKey": "u3NSsvXRsTphMe0Jh4icTF",
+        "nodeId": "40:31166",
+        "originalName": "499ac.svg"
+      },
+      "review": "agent-checked"
+    },
+    {
+      "id": "q1-630f9",
+      "path": "assets/q1-card/630f9.svg",
+      "kind": "image",
+      "used": true,
+      "logical": [
+        16.0,
+        16.004
+      ],
+      "physical": [
+        16,
+        16
+      ],
+      "scale": 1,
+      "source": {
+        "fileKey": "u3NSsvXRsTphMe0Jh4icTF",
+        "nodeId": "40:31166",
+        "originalName": "630f9.svg"
+      },
+      "review": "agent-checked"
+    },
+    {
+      "id": "q1-73908",
+      "path": "assets/q1-card/73908.svg",
+      "kind": "image",
+      "used": true,
+      "logical": [
+        20.0882,
+        20.0882
+      ],
+      "physical": [
+        20,
+        20
+      ],
+      "scale": 1,
+      "source": {
+        "fileKey": "u3NSsvXRsTphMe0Jh4icTF",
+        "nodeId": "40:31166",
+        "originalName": "73908.svg"
+      },
+      "review": "agent-checked"
+    },
+    {
+      "id": "q1-7c5bd",
+      "path": "assets/q1-card/7c5bd.svg",
+      "kind": "image",
+      "used": true,
+      "logical": [
+        14.0,
+        16.0
+      ],
+      "physical": [
+        14,
+        16
+      ],
+      "scale": 1,
+      "source": {
+        "fileKey": "u3NSsvXRsTphMe0Jh4icTF",
+        "nodeId": "40:31166",
+        "originalName": "7c5bd.svg"
+      },
+      "review": "agent-checked"
+    },
+    {
+      "id": "q1-7d6e1",
+      "path": "assets/q1-card/7d6e1.svg",
+      "kind": "image",
+      "used": true,
+      "logical": [
+        24.0,
+        24.0
+      ],
+      "physical": [
+        24,
+        24
+      ],
+      "scale": 1,
+      "source": {
+        "fileKey": "u3NSsvXRsTphMe0Jh4icTF",
+        "nodeId": "40:31166",
+        "originalName": "7d6e1.svg"
+      },
+      "review": "agent-checked"
+    },
+    {
+      "id": "q1-80ba5",
+      "path": "assets/q1-card/80ba5.svg",
+      "kind": "image",
+      "used": true,
+      "logical": [
+        20.0,
+        20.0
+      ],
+      "physical": [
+        20,
+        20
+      ],
+      "scale": 1,
+      "source": {
+        "fileKey": "u3NSsvXRsTphMe0Jh4icTF",
+        "nodeId": "40:31166",
+        "originalName": "80ba5.svg"
+      },
+      "review": "agent-checked"
+    },
+    {
+      "id": "q1-86d58",
+      "path": "assets/q1-card/86d58.svg",
+      "kind": "image",
+      "used": true,
+      "logical": [
+        26.0,
+        26.0
+      ],
+      "physical": [
+        26,
+        26
+      ],
+      "scale": 1,
+      "source": {
+        "fileKey": "u3NSsvXRsTphMe0Jh4icTF",
+        "nodeId": "40:31166",
+        "originalName": "86d58.svg"
+      },
+      "review": "agent-checked"
+    },
+    {
+      "id": "q1-8927f",
+      "path": "assets/q1-card/8927f.svg",
+      "kind": "image",
+      "used": true,
+      "logical": [
+        10.0,
+        16.0
+      ],
+      "physical": [
+        10,
+        16
+      ],
+      "scale": 1,
+      "source": {
+        "fileKey": "u3NSsvXRsTphMe0Jh4icTF",
+        "nodeId": "40:31166",
+        "originalName": "8927f.svg"
+      },
+      "review": "agent-checked"
+    },
+    {
+      "id": "q1-a87ae",
+      "path": "assets/q1-card/a87ae.svg",
+      "kind": "image",
+      "used": true,
+      "logical": [
+        8.0,
+        16.0
+      ],
+      "physical": [
+        8,
+        16
+      ],
+      "scale": 1,
+      "source": {
+        "fileKey": "u3NSsvXRsTphMe0Jh4icTF",
+        "nodeId": "40:31166",
+        "originalName": "a87ae.svg"
+      },
+      "review": "agent-checked"
+    },
+    {
+      "id": "q1-b8249",
+      "path": "assets/q1-card/b8249.svg",
+      "kind": "image",
+      "used": true,
+      "logical": [
+        24.0,
+        24.0
+      ],
+      "physical": [
+        24,
+        24
+      ],
+      "scale": 1,
+      "source": {
+        "fileKey": "u3NSsvXRsTphMe0Jh4icTF",
+        "nodeId": "40:31166",
+        "originalName": "b8249.svg"
+      },
+      "review": "agent-checked"
+    },
+    {
+      "id": "q1-c3ed6",
+      "path": "assets/q1-card/c3ed6.png",
+      "kind": "image",
+      "used": true,
+      "logical": [
+        1290,
+        2796
+      ],
+      "physical": [
+        1290,
+        2796
+      ],
+      "scale": 1,
+      "source": {
+        "fileKey": "u3NSsvXRsTphMe0Jh4icTF",
+        "nodeId": "40:31166",
+        "originalName": "c3ed6.png"
+      },
+      "review": "agent-checked"
+    },
+    {
+      "id": "q1-c4686",
+      "path": "assets/q1-card/c4686.svg",
+      "kind": "image",
+      "used": true,
+      "logical": [
+        24.0,
+        24.0
+      ],
+      "physical": [
+        24,
+        24
+      ],
+      "scale": 1,
+      "source": {
+        "fileKey": "u3NSsvXRsTphMe0Jh4icTF",
+        "nodeId": "40:31166",
+        "originalName": "c4686.svg"
+      },
+      "review": "agent-checked"
+    },
+    {
+      "id": "q1-caa9b",
+      "path": "assets/q1-card/caa9b.svg",
+      "kind": "image",
+      "used": true,
+      "logical": [
+        11.2035,
+        16.8
+      ],
+      "physical": [
+        11,
+        17
+      ],
+      "scale": 1,
+      "source": {
+        "fileKey": "u3NSsvXRsTphMe0Jh4icTF",
+        "nodeId": "40:31166",
+        "originalName": "caa9b.svg"
+      },
+      "review": "agent-checked"
+    },
+    {
+      "id": "q1-cd771",
+      "path": "assets/q1-card/cd771.png",
+      "kind": "image",
+      "used": true,
+      "logical": [
+        100,
+        100
+      ],
+      "physical": [
+        100,
+        100
+      ],
+      "scale": 1,
+      "source": {
+        "fileKey": "u3NSsvXRsTphMe0Jh4icTF",
+        "nodeId": "40:31166",
+        "originalName": "cd771.png"
+      },
+      "review": "agent-checked"
+    },
+    {
+      "id": "q1-d2454",
+      "path": "assets/q1-card/d2454.svg",
+      "kind": "image",
+      "used": true,
+      "logical": [
+        20.0,
+        20.0
+      ],
+      "physical": [
+        20,
+        20
+      ],
+      "scale": 1,
+      "source": {
+        "fileKey": "u3NSsvXRsTphMe0Jh4icTF",
+        "nodeId": "40:31166",
+        "originalName": "d2454.svg"
+      },
+      "review": "agent-checked"
+    },
+    {
+      "id": "q1-e3120",
+      "path": "assets/q1-card/e3120.png",
+      "kind": "image",
+      "used": true,
+      "logical": [
+        1290,
+        2796
+      ],
+      "physical": [
+        1290,
+        2796
+      ],
+      "scale": 1,
+      "source": {
+        "fileKey": "u3NSsvXRsTphMe0Jh4icTF",
+        "nodeId": "40:31166",
+        "originalName": "e3120.png"
+      },
+      "review": "agent-checked"
+    },
+    {
+      "id": "ofx-04b92",
+      "path": "assets/figma/04b92.png",
+      "kind": "image",
+      "used": true,
+      "source": "376:73919 / 376:75098"
+    },
+    {
+      "id": "ofx-0d79b",
+      "path": "assets/figma/0d79b.svg",
+      "kind": "image",
+      "used": true,
+      "source": "376:73919 / 376:75098"
+    },
+    {
+      "id": "ofx-1be5a",
+      "path": "assets/figma/1be5a.png",
+      "kind": "image",
+      "used": true,
+      "source": "376:73919 / 376:75098"
+    },
+    {
+      "id": "ofx-38b88",
+      "path": "assets/figma/38b88.svg",
+      "kind": "image",
+      "used": true,
+      "source": "376:73919 / 376:75098"
+    },
+    {
+      "id": "ofx-40697",
+      "path": "assets/figma/40697.png",
+      "kind": "image",
+      "used": true,
+      "source": "376:73919 / 376:75098"
+    },
+    {
+      "id": "ofx-40866",
+      "path": "assets/figma/40866.svg",
+      "kind": "image",
+      "used": true,
+      "source": "376:73919 / 376:75098"
+    },
+    {
+      "id": "ofx-47c69",
+      "path": "assets/figma/47c69.svg",
+      "kind": "image",
+      "used": true,
+      "source": "376:73919 / 376:75098"
+    },
+    {
+      "id": "ofx-56417",
+      "path": "assets/figma/56417.svg",
+      "kind": "image",
+      "used": true,
+      "source": "376:73919 / 376:75098"
+    },
+    {
+      "id": "ofx-60d3d",
+      "path": "assets/figma/60d3d.png",
+      "kind": "image",
+      "used": true,
+      "source": "376:73919 / 376:75098"
+    },
+    {
+      "id": "ofx-61cb0",
+      "path": "assets/figma/61cb0.svg",
+      "kind": "image",
+      "used": true,
+      "source": "376:73919 / 376:75098"
+    },
+    {
+      "id": "ofx-639c9",
+      "path": "assets/figma/639c9.png",
+      "kind": "image",
+      "used": true,
+      "source": "376:73919 / 376:75098"
+    },
+    {
+      "id": "ofx-6c449",
+      "path": "assets/figma/6c449.png",
+      "kind": "image",
+      "used": true,
+      "source": "376:73919 / 376:75098"
+    },
+    {
+      "id": "ofx-6d3bb",
+      "path": "assets/figma/6d3bb.svg",
+      "kind": "image",
+      "used": true,
+      "source": "376:73919 / 376:75098"
+    },
+    {
+      "id": "ofx-77eaa",
+      "path": "assets/figma/77eaa.png",
+      "kind": "image",
+      "used": true,
+      "source": "376:73919 / 376:75098"
+    },
+    {
+      "id": "ofx-788cc",
+      "path": "assets/figma/788cc.svg",
+      "kind": "image",
+      "used": true,
+      "source": "376:73919 / 376:75098"
+    },
+    {
+      "id": "ofx-7b12a",
+      "path": "assets/figma/7b12a.svg",
+      "kind": "image",
+      "used": true,
+      "source": "376:73919 / 376:75098"
+    },
+    {
+      "id": "ofx-8ca06",
+      "path": "assets/figma/8ca06.svg",
+      "kind": "image",
+      "used": true,
+      "source": "376:73919 / 376:75098"
+    },
+    {
+      "id": "ofx-95713",
+      "path": "assets/figma/95713.svg",
+      "kind": "image",
+      "used": true,
+      "source": "376:73919 / 376:75098"
+    },
+    {
+      "id": "ofx-a091d",
+      "path": "assets/figma/a091d.svg",
+      "kind": "image",
+      "used": true,
+      "source": "376:73919 / 376:75098"
+    },
+    {
+      "id": "ofx-ab92a",
+      "path": "assets/figma/ab92a.svg",
+      "kind": "image",
+      "used": true,
+      "source": "376:73919 / 376:75098"
+    },
+    {
+      "id": "ofx-b00c3",
+      "path": "assets/figma/b00c3.svg",
+      "kind": "image",
+      "used": true,
+      "source": "376:73919 / 376:75098"
+    },
+    {
+      "id": "ofx-b0604",
+      "path": "assets/figma/b0604.svg",
+      "kind": "image",
+      "used": true,
+      "source": "376:73919 / 376:75098"
+    },
+    {
+      "id": "ofx-b28b5",
+      "path": "assets/figma/b28b5.svg",
+      "kind": "image",
+      "used": true,
+      "source": "376:73919 / 376:75098"
+    },
+    {
+      "id": "ofx-b764d",
+      "path": "assets/figma/b764d.svg",
+      "kind": "image",
+      "used": true,
+      "source": "376:73919 / 376:75098"
+    },
+    {
+      "id": "ofx-babe7",
+      "path": "assets/figma/babe7.svg",
+      "kind": "image",
+      "used": true,
+      "source": "376:73919 / 376:75098"
+    },
+    {
+      "id": "ofx-bafb9",
+      "path": "assets/figma/bafb9.png",
+      "kind": "image",
+      "used": true,
+      "source": "376:73919 / 376:75098"
+    },
+    {
+      "id": "ofx-bce16",
+      "path": "assets/figma/bce16.png",
+      "kind": "image",
+      "used": true,
+      "source": "376:73919 / 376:75098"
+    },
+    {
+      "id": "ofx-c4ea9",
+      "path": "assets/figma/c4ea9.svg",
+      "kind": "image",
+      "used": true,
+      "source": "376:73919 / 376:75098"
+    },
+    {
+      "id": "ofx-c5dbc",
+      "path": "assets/figma/c5dbc.png",
+      "kind": "image",
+      "used": true,
+      "source": "376:73919 / 376:75098"
+    },
+    {
+      "id": "ofx-c7b4f",
+      "path": "assets/figma/c7b4f.svg",
+      "kind": "image",
+      "used": true,
+      "source": "376:73919 / 376:75098"
+    },
+    {
+      "id": "ofx-d1c46",
+      "path": "assets/figma/d1c46.svg",
+      "kind": "image",
+      "used": true,
+      "source": "376:73919 / 376:75098"
+    },
+    {
+      "id": "ofx-d24e0",
+      "path": "assets/figma/d24e0.svg",
+      "kind": "image",
+      "used": true,
+      "source": "376:73919 / 376:75098"
+    },
+    {
+      "id": "ofx-ec274",
+      "path": "assets/figma/ec274.svg",
+      "kind": "image",
+      "used": true,
+      "source": "376:73919 / 376:75098"
+    },
+    {
+      "id": "ofx-f6281",
+      "path": "assets/figma/f6281.svg",
+      "kind": "image",
+      "used": true,
+      "source": "376:73919 / 376:75098"
+    },
+    {
+      "id": "ofx-f6390",
+      "path": "assets/figma/f6390.svg",
+      "kind": "image",
+      "used": true,
+      "source": "376:73919 / 376:75098"
+    },
+    {
+      "id": "ofx-fadce",
+      "path": "assets/figma/fadce.svg",
+      "kind": "image",
+      "used": true,
+      "source": "376:73919 / 376:75098"
+    },
+    {
+      "id": "ofx-wallet",
+      "path": "assets/figma/wallet.png",
+      "kind": "image",
+      "used": true,
+      "source": "376:75050"
+    },
+    {
+      "id": "ofx-delivery-next",
+      "path": "assets/figma/delivery-next.svg",
+      "kind": "image",
+      "used": true,
+      "source": "376:73997"
+    }
+  ]
+}
