@@ -1,18 +1,18 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { catalog,createPreset,materialize,priceOrder,reviewRules,selectedIds,groupsOf,shipOf } from '../scenarios.mjs';
+import { catalog,presetIds,createPreset,materialize,priceOrder,reviewRules,selectedIds,groupsOf,shipOf } from '../scenarios.mjs';
 import { snapshot,restore } from '../scenario-storage.mjs';
 import { sellers,demoPricing } from '../content.js';
 import { q1Seller } from '../q1-card-data.mjs';
 const allSellers={...sellers,sportPlite:q1Seller};
 function price(s){const products={...catalog};materialize(s,products);return priceOrder(s,products,allSellers,demoPricing)}
-for(let i=0;i<14;i++)test('Пресет '+(i+1)+' — арифметика и восстановление',()=>{
+for(const i of presetIds)test('Пресет '+(i+1)+' — арифметика и восстановление',()=>{
   const s=createPreset(i);
   assert.deepEqual(price(s),price(restore(snapshot(s))));
   for(const id of [null,...s.cart]){
     if(id)s.checkoutSelections[id]=false;
     const t=price(s), ids=selectedIds(s), gs=groupsOf(s,ids);
-    const expected=t.subtotal-t.productDiscount-t.bundleDiscount-t.bonus-t.promoDiscount+t.delivery+t.services;
+    const expected=t.subtotal-t.productDiscount-t.bundleDiscount-t.bonus-t.promoDiscount+t.delivery;
     assert.equal(t.total,Math.round(expected*100)/100);
     assert.equal(t.delivery,gs.reduce((n,g)=>n+Math.max(0,shipOf(s,g).delivery-shipOf(s,g).discount),0));
     assert(t.total>=0);
@@ -20,17 +20,22 @@ for(let i=0;i<14;i++)test('Пресет '+(i+1)+' — арифметика и в
   assert.equal(price(s).total,0);
   assert(reviewRules(s).blockers.length>0);
 });
-test('Гарантия привязана к выбранным доступным единицам',()=>{
-  const s=createPreset(7);s.quantities.coat=3;
-  assert.equal(price(s).services,796);s.items.coat.available=false;
-  assert.equal(price(s).services,199);s.checkoutSelections.loafers=false;
-  assert.equal(price(s).services,0);
+test('Старые ссылки восстанавливают товары и промокод без дополнительных услуг',()=>{
+  const s=createPreset(8);
+  const legacy=snapshot(s);
+  legacy.v=1;legacy.preset=7;legacy.flags.promoError=true;
+  Object.assign(legacy.lines[0],{warranty:'on',serviceFee:999,trust:['Надёжный продавец'],specs:true,term:'post'});
+  Object.assign(legacy.shipments[1],{skip:'on',method:'locker'});
+  const clean=restore(legacy);
+  assert.equal(clean.shipping[1].post,true);
+  assert.equal(clean.deliveryModes[1],'pickup');
+  assert.deepEqual(price(clean),price(s));
+  assert(!('warranty' in clean.items.loafers));
+  assert(!('skip' in clean.shipping[1]));
+  assert(!('promoError' in clean.flags));
+  assert.equal(price(clean).promoDiscount,3000);
 });
-test('Ошибка промокода убирает только его скидку',()=>{
-  const s=createPreset(8),valid=price(s);s.flags.promoError=true;
-  const failed=price(s);assert.equal(failed.total-valid.total,valid.promoDiscount);assert.equal(failed.bonus,valid.bonus);
-});
-test('Общая отправка, смешанная оплата и пустой адрес отражены в разборе',()=>{
-  const s=createPreset(4);s.items.coat.term='post';s.shipping[1].address='';
-  assert.equal(reviewRules(s).questions.length,2);assert.equal(reviewRules(s).blockers.length,1);
+test('Старая ссылка с недоступным товаром сохраняет его исключённым',()=>{
+  const data=snapshot(createPreset(3));data.v=1;data.lines[1].available=false;
+  assert.deepEqual(selectedIds(restore(data)),['loafers']);
 });

@@ -1,7 +1,7 @@
-import { makeCheckout } from './checkout-view.mjs';
-import { createPreset, catalog, basicItem, basicShipment, itemOf, shipOf, groupsOf, selectedIds, materialize, priceOrder, methods, terms, reviewRules } from './scenarios.mjs';
-import { fromURL } from './scenario-storage.mjs';
-import { setupWorkbench } from './workbench.mjs';
+import { makeCheckout } from './checkout-view.mjs?v=figma-only-2';
+import { createPreset, catalog, basicItem, basicShipment, itemOf, shipOf, groupsOf, selectedIds, materialize, priceOrder, methods, alignSellerGroups } from './scenarios.mjs?v=figma-only-2';
+import { fromURL } from './scenario-storage.mjs?v=figma-only-2';
+import { setupWorkbench } from './workbench.mjs?v=figma-only-2';
 import { normalizePromoCode } from './promo.mjs?v=summary-promo-1';
 import { sellers as originalSellers, productRecommendations, demoPricing } from './content.js?v=recommendations-1';
 import { q1Product, q1Seller } from './q1-card-data.mjs?v=1';
@@ -225,6 +225,7 @@ function render(scrollTop = 0) {
       }
     }
   }
+  alignSellerGroups(state);
   materialize(state,products);
   hidePurchaseToast();
   productActions.hideToast();
@@ -317,10 +318,7 @@ function handleAction(event) {
   if (!button || button.disabled) return;
   const { action, id } = button.dataset;
   if (action === 'shipping-options') { openShipping(Number(button.dataset.seller)); return; }
-  if (action === 'warranty') {const it=state.items[id];it.warranty=it.warranty==='on'?'off':'on';render(activeMain().scrollTop);return}
-  if (action === 'skip') {const g=button.dataset.seller;state.shipping[g]={...shipOf(state,g),skip:shipOf(state,g).skip==='on'?'off':'on'};render(activeMain().scrollTop);return}
   if (action === 'installments') {state.flags.installmentOn=!state.flags.installmentOn;render(activeMain().scrollTop);return}
-  if (action === 'order-info') {const t=totals();openDialog('Оформление заказа',`<p>Итого ${money(t.total)}. Это демонстрационный чекаут, деньги не списываются.</p>`);return}
   if (action === 'promo-edit') { editPromo(); }
   else if (action === 'summary-products') {
 
@@ -508,16 +506,15 @@ function changeMethod(g,m){
   const choices=state.deliveryChoices[g]??={};
   choices[current]={...shipOf(state,g)};
   state.deliveryModes[g]=m;
-  const fallback={pickup:{address:'Мирской переулок, 10',delivery:100,timing:''},locker:{address:'',delivery:100,timing:''},courier:courierSelection(),self:{address:sellerAddress,delivery:1,timing:'Завтра'}};
+  const fallback={pickup:{address:'Мирской переулок, 10',delivery:100,timing:''},courier:courierSelection(),self:{address:sellerAddress,delivery:1,timing:'Завтра'}};
   const conditions=shipOf(state,g);
-  state.shipping[g]={...conditions,...(choices[m]||fallback[m]),available:true};
+  state.shipping[g]={...conditions,...(choices[m]||fallback[m])};
   delete state.deliverySelections[g];
 }
 function openShipping(g){
   const d=shipOf(state,g),m=state.deliveryModes[g]||'pickup';
   const modeButtons=Object.entries(methods).map(([k,l])=>`<button data-sheet="method" value="${k}" aria-pressed="${k===m}">${l}</button>`).join('');
-  const extra=`<ul><li>${d.inspect?'Проверка разрешена':'Без проверки'}</li><li>${d.fit?'Можно примерить':'Без примерки'}</li><li>${d.refuse?'Можно отказаться':'Без отказа'}</li></ul>`;
-  openDialog('Способ получения',`<div class="ofx-methods">${modeButtons}</div><h3>${escape(d.address||'Адрес не выбран')}</h3><p>${money(d.delivery)}${d.timing?' · '+escape(d.timing):''}</p>${extra}${m==='locker'?'<label>Адрес постамата<input id="locker-address" maxlength="160" value="'+escape(d.address)+'"></label>':''}${!d.available?'<p>Этот способ недоступен. Выберите другой.</p>':''}<button class="button primary" data-sheet="address" ${!d.available?'disabled':''}>${m==='locker'?'Сохранить адрес':'Выбрать адрес и условия'}</button>`);
+  openDialog('Способ получения',`<div class="ofx-methods">${modeButtons}</div><h3>${escape(d.address||'Выберите адрес')}</h3><p>${money(d.delivery)}${d.timing?' · '+escape(d.timing):''}</p><button class="button primary" data-sheet="address">Выбрать адрес</button>`);
   dialog.dataset.group=g;
 }
 dialog.addEventListener('click',ev=>{
@@ -526,12 +523,9 @@ dialog.addEventListener('click',ev=>{
   if(b.dataset.sheet==='close')return dialog.close();
   if(b.dataset.sheet==='method'){changeMethod(g,b.value);render(activeMain().scrollTop);openShipping(g)}
   if(b.dataset.sheet==='address'){
-    if(state.deliveryModes[g]==='locker'){
-      state.shipping[g]={...shipOf(state,g),address:dialog.querySelector('input').value.trim()};
-      delete state.deliverySelections[g];dialog.close();render(activeMain().scrollTop);
-    }else{
-      dialog.close();const opener=app.querySelector(`.ofx-next[data-seller="${g}"]`);deliveryFlow.open(String(g),opener);
-    }
+    dialog.close();
+    const opener=app.querySelector(`.ofx-next[data-seller="${g}"]`);
+    deliveryFlow.open(String(g),opener);
   }
 });
 
