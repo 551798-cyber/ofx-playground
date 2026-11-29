@@ -1408,11 +1408,11 @@
       "source": "376:73919 / 376:75098"
     },
     {
-      "id": "ofx-wallet",
-      "path": "assets/figma/wallet.png",
+      "id": "ofx-wallet-symbol",
+      "path": "assets/figma/a9ecb.svg",
       "kind": "image",
       "used": true,
-      "source": "376:75050"
+      "source": "408:79080"
     },
     {
       "id": "ofx-delivery-next",

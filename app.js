@@ -1,4 +1,4 @@
-import { makeCheckout } from './checkout-view.mjs?v=avito-fonts-1';
+import { makeCheckout } from './checkout-view.mjs?v=wallet-sbp-1';
 import { createPreset, catalog, basicItem, basicShipment, itemOf, shipOf, groupsOf, selectedIds, materialize, priceOrder, methods, alignSellerGroups } from './scenarios.mjs?v=promo-controls-3';
 import { fromURL } from './scenario-storage.mjs?v=promo-controls-3';
 import { setupWorkbench } from './workbench.mjs?v=promo-controls-3';
@@ -11,7 +11,7 @@ import { bundlePage, bundleProgress, prepareBundleCatalog } from './bundle.mjs?v
 import { listingBody } from './listing.js?v=card-cleanup-1';
 import { setupDelivery } from './delivery.mjs?v=address-fee-1';
 import { selectDeliveryMethod, courierSelection, sellerAddress } from './delivery-modes.mjs?v=address-fee-1';
-import { setupPayment, paymentIcon, paymentMethods } from './payment.mjs?v=payment-1';
+import { setupPayment, paymentIcon, paymentMethods } from './payment.mjs?v=wallet-sbp-1';
 import { setupInfoSheets } from './info-sheets.mjs?v=info-1';
 import { setupProductActions } from './product-actions.mjs?v=1';
 import { toggleCheckoutItem } from './checkout-selection.mjs?v=1';
@@ -463,7 +463,7 @@ async function start() {
   document.querySelector('#retry').hidden = true;
   message.textContent = 'Загружаем прототип…';
   try {
-    const response = await fetch('./assets.json?v=avito-fonts-1', { signal: AbortSignal.timeout(15000) });
+    const response = await fetch('./assets.json?v=wallet-sbp-1', { signal: AbortSignal.timeout(15000) });
     if (!response.ok) throw new Error('Asset manifest unavailable');
     const manifest = await response.json();
     const urls = [...new Set(manifest.assets.filter(a => a.kind === 'image' && a.used && (a.path.startsWith('assets/figma/') || !a.path.includes('/',7))).map(a => a.path))];

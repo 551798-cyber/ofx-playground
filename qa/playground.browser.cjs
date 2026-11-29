@@ -24,6 +24,12 @@ const engine=process.env.QA_ENGINE||'chromium';
     }
     async function edit(key,value){await path(key).fill(value);await path(key).press('Enter');await path(key).press('Tab')}
     assert.equal(await path('preset').inputValue(),'14');
+    assert.equal((await el('.ofx-wallet-balance').innerText()).replace(/\s/g,' '),'1 326 ₽');
+    assert.equal(await el('.ofx-wallet-sbp').innerText(),'СБП');
+    assert.equal(await el('.ofx-pay .pay-button').innerText(),'Пополнить и оплатить');
+    const installment=el('[data-action=installments]');
+    await installment.click();assert.equal(await installment.getAttribute('aria-checked'),'true');
+    await installment.click();assert.equal(await installment.getAttribute('aria-checked'),'false');
     assert.equal(await el('.ofx-prepay').count(),1);
     await path('size.flags.trusts').selectOption('1');
     await edit('part.flags.trusts.0','Проверенный заказ');

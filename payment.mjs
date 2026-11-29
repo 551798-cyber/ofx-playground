@@ -1,8 +1,10 @@
 import { WALLET_DISCOUNT } from './pricing.mjs?v=payment-1';
 
+const walletBalance = 1326;
+
 export const paymentMethods = [
   { id: 'sbp', title: 'СБП', subtitle: 'Оплата в приложении банка', icon: 'e6483.svg', badge: 'удобно' },
-  { id: 'wallet', title: 'Кошелёк', subtitle: 'На балансе 1 326 ₽', icon: '85ab0.svg', badge: `−${WALLET_DISCOUNT} ₽` },
+  { id: 'wallet', title: 'Кошелёк', balance: walletBalance, subtitle: `На балансе ${walletBalance.toLocaleString('ru-RU')} ₽`, icon: '85ab0.svg', badge: `−${WALLET_DISCOUNT} ₽` },
   { id: 'sber', title: 'Сбербанк', subtitle: 'Оплата в приложении банка', icon: 'af960.svg', addon: true },
   { id: 'tbank', title: 'Т-Банк', subtitle: 'Оплата в приложении банка', icon: '115e7.svg', addon: true },
   { id: 'cash', title: 'Наличными продавцу', subtitle: '', icon: 'methods-reference.png' },

@@ -42,10 +42,17 @@ function makeCheckout({s,products,sellers,money,escape:e,image,productPhoto,prod
     row('Итого',`<strong data-total="${t.total}">${money(t.total)}</strong>`,'','data-final')+'</section>';
   }
   function footer(t){
-    const wallet=s.paymentMethod==='wallet';
-    const topUp=wallet&&t.total>1326;
+    const method=paymentMethods.find(option=>option.id===s.paymentMethod);
+    const wallet=method.id==='wallet';
+    const topUp=wallet&&t.total>method.balance;
     const label=topUp?'Пополнить и оплатить':`Оплатить ${money(t.total)}`;
-    return `<footer class="ofx-footer">${s.flags.installments?`<div class="ofx-installment">${fig('c7b4f.svg')}<span>5 724 ₽ × 10 мес. в рассрочку</span>${sw('installments',s.flags.installmentOn,'Рассрочка')}</div>`:''}<div class="ofx-pay">${action('payment',wallet?fig('wallet.png','ofx-wallet'):paymentIcon(s.paymentMethod,image),`class="payment-logo" aria-label="Способ оплаты — ${e(paymentMethods.find(x=>x.id===s.paymentMethod).title)}"`)}<button class="pay-button button primary${topUp?' top-up':''}" disabled>${label}</button></div><div class="ofx-home" aria-hidden="true"></div></footer>`;
+    const symbol=wallet
+      ? `<span class="ofx-wallet">${fig('a9ecb.svg')}<span class="ofx-wallet-balance">${money(method.balance)}</span><span class="ofx-wallet-sbp">СБП</span></span>`
+      : paymentIcon(method.id,image);
+    const methodLabel=wallet?`Кошелёк, ${money(method.balance)}, СБП`:method.title;
+    const selector=action('payment',symbol,`class="payment-logo" aria-label="Способ оплаты — ${e(methodLabel)}"`);
+    const installment=s.flags.installments?`<div class="ofx-installment"><span class="ofx-installment-icon">${fig('c7b4f.svg')}</span><span>5 724 ₽ × 10 мес. в рассрочку</span>${action('installments',fig(s.flags.installmentOn?'ec274.svg':'d24e0.svg'),`class="ofx-installment-switch" role="switch" aria-checked="${s.flags.installmentOn}" aria-label="Рассрочка"`)}</div>`:'';
+    return `<footer class="ofx-footer">${installment}<div class="ofx-pay">${selector}<button class="pay-button button primary${topUp?' top-up':''}" disabled>${label}</button></div><div class="ofx-home" aria-hidden="true"></div></footer>`;
   }
   function page(){
     const t=totals();
