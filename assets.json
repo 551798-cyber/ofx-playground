@@ -598,6 +598,14 @@
       "weight": 600
     },
     {
+      "id": "font-avito-text-700",
+      "path": "assets/fonts/AvitoSansText-Bold.woff2",
+      "kind": "font",
+      "used": true,
+      "family": "Avito Sans Text",
+      "weight": 700
+    },
+    {
       "id": "font-avito-text-800",
       "path": "assets/fonts/AvitoSansText-ExtraBold.woff2",
       "kind": "font",

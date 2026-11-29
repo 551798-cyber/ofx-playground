@@ -1,6 +1,7 @@
 @font-face{font-family:'Avito Sans Text';src:url('assets/fonts/AvitoSansText-Regular.woff2') format('woff2');font-weight:400;font-display:block}
 @font-face{font-family:'Avito Sans Text';src:url('assets/fonts/AvitoSansText-Medium.woff2') format('woff2');font-weight:500;font-display:block}
 @font-face{font-family:'Avito Sans Text';src:url('assets/fonts/AvitoSansText-SemiBold.woff2') format('woff2');font-weight:600;font-display:block}
+@font-face{font-family:'Avito Sans Text';src:url('assets/fonts/AvitoSansText-Bold.woff2') format('woff2');font-weight:700;font-display:block}
 @font-face{font-family:'Avito Sans Text';src:url('assets/fonts/AvitoSansText-ExtraBold.woff2') format('woff2');font-weight:800;font-display:block}
 @font-face{font-family:'Avito Sans Display';src:url('assets/fonts/AvitoSansDisplay-ExtraBold.woff2') format('woff2');font-weight:800;font-display:block}
 .add-discount{width:20.538px;height:20.538px;display:grid;place-items:center;flex-shrink:0;background:#000;border-radius:50%}.add-discount img{width:9.413px;height:13.692px;transform:translateY(-.86px)}

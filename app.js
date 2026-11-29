@@ -1,4 +1,4 @@
-import { makeCheckout } from './checkout-view.mjs?v=promo-controls-3';
+import { makeCheckout } from './checkout-view.mjs?v=avito-fonts-1';
 import { createPreset, catalog, basicItem, basicShipment, itemOf, shipOf, groupsOf, selectedIds, materialize, priceOrder, methods, alignSellerGroups } from './scenarios.mjs?v=promo-controls-3';
 import { fromURL } from './scenario-storage.mjs?v=promo-controls-3';
 import { setupWorkbench } from './workbench.mjs?v=promo-controls-3';
@@ -463,7 +463,7 @@ async function start() {
   document.querySelector('#retry').hidden = true;
   message.textContent = 'Загружаем прототип…';
   try {
-    const response = await fetch('./assets.json?v=promo-controls-3', { signal: AbortSignal.timeout(15000) });
+    const response = await fetch('./assets.json?v=avito-fonts-1', { signal: AbortSignal.timeout(15000) });
     if (!response.ok) throw new Error('Asset manifest unavailable');
     const manifest = await response.json();
     const urls = [...new Set(manifest.assets.filter(a => a.kind === 'image' && a.used && (a.path.startsWith('assets/figma/') || !a.path.includes('/',7))).map(a => a.path))];

@@ -43,8 +43,9 @@ function makeCheckout({s,products,sellers,money,escape:e,image,productPhoto,prod
   }
   function footer(t){
     const wallet=s.paymentMethod==='wallet';
-    const label=wallet&&t.total>1326?'Пополнить и оплатить':`Оплатить ${money(t.total)}`;
-    return `<footer class="ofx-footer">${s.flags.installments?`<div class="ofx-installment">${fig('c7b4f.svg')}<span>5 724 ₽ × 10 мес. в рассрочку</span>${sw('installments',s.flags.installmentOn,'Рассрочка')}</div>`:''}<div class="ofx-pay">${action('payment',wallet?fig('wallet.png','ofx-wallet'):paymentIcon(s.paymentMethod,image),`class="payment-logo" aria-label="Способ оплаты — ${e(paymentMethods.find(x=>x.id===s.paymentMethod).title)}"`)}<button class="pay-button button primary" disabled>${label}</button></div><div class="ofx-home" aria-hidden="true"></div></footer>`;
+    const topUp=wallet&&t.total>1326;
+    const label=topUp?'Пополнить и оплатить':`Оплатить ${money(t.total)}`;
+    return `<footer class="ofx-footer">${s.flags.installments?`<div class="ofx-installment">${fig('c7b4f.svg')}<span>5 724 ₽ × 10 мес. в рассрочку</span>${sw('installments',s.flags.installmentOn,'Рассрочка')}</div>`:''}<div class="ofx-pay">${action('payment',wallet?fig('wallet.png','ofx-wallet'):paymentIcon(s.paymentMethod,image),`class="payment-logo" aria-label="Способ оплаты — ${e(paymentMethods.find(x=>x.id===s.paymentMethod).title)}"`)}<button class="pay-button button primary${topUp?' top-up':''}" disabled>${label}</button></div><div class="ofx-home" aria-hidden="true"></div></footer>`;
   }
   function page(){
     const t=totals();
