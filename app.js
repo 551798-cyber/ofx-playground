@@ -1,7 +1,7 @@
-import { makeCheckout } from './checkout-view.mjs?v=figma-only-2';
-import { createPreset, catalog, basicItem, basicShipment, itemOf, shipOf, groupsOf, selectedIds, materialize, priceOrder, methods, alignSellerGroups } from './scenarios.mjs?v=figma-only-2';
-import { fromURL } from './scenario-storage.mjs?v=figma-only-2';
-import { setupWorkbench } from './workbench.mjs?v=figma-only-2';
+import { makeCheckout } from './checkout-view.mjs?v=promo-controls-3';
+import { createPreset, catalog, basicItem, basicShipment, itemOf, shipOf, groupsOf, selectedIds, materialize, priceOrder, methods, alignSellerGroups } from './scenarios.mjs?v=promo-controls-3';
+import { fromURL } from './scenario-storage.mjs?v=promo-controls-3';
+import { setupWorkbench } from './workbench.mjs?v=promo-controls-3';
 import { normalizePromoCode } from './promo.mjs?v=summary-promo-1';
 import { sellers as originalSellers, productRecommendations, demoPricing } from './content.js?v=recommendations-1';
 import { q1Product, q1Seller } from './q1-card-data.mjs?v=1';
@@ -57,10 +57,10 @@ const gap = () => '<div class="space"></div>';
 const quantity = id => state.quantities[id] || 0;
 const cartCount = () => state.cart.reduce((sum, id) => sum + quantity(id), 0);
 const selectedCart = () => selectedIds(state);
-Object.assign(state,createPreset(3),{screen:requestedProduct?'product':'checkout'});
+Object.assign(state,createPreset(14),{screen:requestedProduct?'product':'checkout'});
 if(requestedProduct){
   Object.assign(state,createPreset(0),{cart:[],items:{},quantities:{},shipping:{},paymentMethod:'wallet',bonusEnabled:true});
-  Object.assign(state.flags,{informer:true,bundle:true,promo:true,bonuses:true,catalogBonuses:true});
+  Object.assign(state.flags,{bundle:true,promo:true,bonuses:true,catalogBonuses:true});
 }
 materialize(state,products);
 const bundleCount = () => selectedCart().filter(id => products[id].seller === state.bundleSeller).reduce((sum,id) => sum + quantity(id),0);
@@ -318,6 +318,11 @@ function handleAction(event) {
   if (!button || button.disabled) return;
   const { action, id } = button.dataset;
   if (action === 'shipping-options') { openShipping(Number(button.dataset.seller)); return; }
+  if(action==='guarantee'){
+    const it=state.items[id];
+    if(it?.guarantee && state.checkoutSelections[id]!==false){it.guaranteeOn=!it.guaranteeOn;render(activeMain().scrollTop)}
+    return;
+  }
   if (action === 'installments') {state.flags.installmentOn=!state.flags.installmentOn;render(activeMain().scrollTop);return}
   if (action === 'promo-edit') { editPromo(); }
   else if (action === 'summary-products') {
@@ -458,7 +463,7 @@ async function start() {
   document.querySelector('#retry').hidden = true;
   message.textContent = 'Загружаем прототип…';
   try {
-    const response = await fetch('./assets.json?v=q1-card-1', { signal: AbortSignal.timeout(15000) });
+    const response = await fetch('./assets.json?v=promo-controls-3', { signal: AbortSignal.timeout(15000) });
     if (!response.ok) throw new Error('Asset manifest unavailable');
     const manifest = await response.json();
     const urls = [...new Set(manifest.assets.filter(a => a.kind === 'image' && a.used && (a.path.startsWith('assets/figma/') || !a.path.includes('/',7))).map(a => a.path))];
@@ -504,10 +509,11 @@ function changeMethod(g,m){
   if(!(m in methods)||m===(state.deliveryModes[g]||'pickup'))return;
   const current=state.deliveryModes[g]||'pickup';
   const choices=state.deliveryChoices[g]??={};
-  choices[current]={...shipOf(state,g)};
+  const conditions=shipOf(state,g);
+  const deliveryKeys=['address','carrier','delivery','timing','deliveryIcon','id','slotId'];
+  choices[current]=Object.fromEntries(deliveryKeys.filter(k=>k in conditions).map(k=>[k,conditions[k]]));
   state.deliveryModes[g]=m;
   const fallback={pickup:{address:'Мирской переулок, 10',delivery:100,timing:''},courier:courierSelection(),self:{address:sellerAddress,delivery:1,timing:'Завтра'}};
-  const conditions=shipOf(state,g);
   state.shipping[g]={...conditions,...(choices[m]||fallback[m])};
   delete state.deliverySelections[g];
 }

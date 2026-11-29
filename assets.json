@@ -1412,6 +1412,41 @@
       "kind": "image",
       "used": true,
       "source": "376:73997"
+    },
+    {
+      "id": "promo-prepay",
+      "path": "assets/figma/prepay.svg",
+      "kind": "image",
+      "used": true,
+      "source": "408:78983"
+    },
+    {
+      "id": "promo-prepay-arrow",
+      "path": "assets/figma/prepay-arrow.svg",
+      "kind": "image",
+      "used": true,
+      "source": "408:78983"
+    },
+    {
+      "id": "promo-item-checkbox",
+      "path": "assets/figma/item-checkbox.svg",
+      "kind": "image",
+      "used": true,
+      "source": "408:78807"
+    },
+    {
+      "id": "promo-guarantee-off",
+      "path": "assets/figma/guarantee-off.svg",
+      "kind": "image",
+      "used": true,
+      "source": "408:78855"
+    },
+    {
+      "id": "promo-item-more",
+      "path": "assets/figma/item-more.svg",
+      "kind": "image",
+      "used": true,
+      "source": "408:78830"
     }
   ]
 }

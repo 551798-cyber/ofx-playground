@@ -12,19 +12,36 @@ export const catalog = {
 };
 export const sequence = ['loafers','coat','pants','hat','light','pixel','skirt','beret','jacket',q1Product.id];
 export const methods = {pickup:'Пункт выдачи', courier:'Курьер', self:'Самовывоз'};
-export const titles = {0:'Минимальный чекаут',1:'Один товар со скидками',2:'Несколько единиц одного товара',3:'Несколько товаров одного продавца',5:'Несколько продавцов с разными доставками',8:'Скидки и бонусы',10:'Частично выбранный заказ',12:'Изменение стоимости заказа',13:'Большой заказ'};
+export const titles = {0:'Минимальный чекаут',1:'Один товар со скидками',2:'Несколько единиц одного товара',3:'Несколько товаров одного продавца',5:'Несколько продавцов с разными доставками',8:'Скидки и бонусы',10:'Частично выбранный заказ',12:'Изменение стоимости заказа',13:'Большой заказ',14:'Промо из макета'};
 export const presetIds=Object.keys(titles).map(Number);
-export const notes = {0:'Один товар и одна доставка.',1:'Скидка на товар, кошелёк и списание бонусов.',2:'Меняйте количество и следите за скидкой продавца.',3:'Несколько позиций объединены в одну отправку.',5:'У каждого продавца своя доставка.',8:'Отключайте скидки по очереди и проверяйте итог.',10:'В стоимость входят только отмеченные позиции.',12:'Измените цену выбранной позиции и проследите за итогом.',13:'Десять товаров в одном заказе.'};
-export const basicItem = id => ({seller:catalog[id].seller, group:1, price:catalog[id].price, sale:0});
-export const basicShipment = () => ({address:'Мирской переулок, 10', carrier:'Яндекс', delivery:100, timing:'', badge:'none', fit:false, post:false, discount:0, more:false});
-export const flags = () => ({informer:false, promo:false, bonuses:false, bundle:false, installments:false, installmentOn:false, bonusLimit:20, balance:35, catalogBonuses:false});
+export const notes = {0:'Один товар и одна доставка.',1:'Скидка на товар, кошелёк и списание бонусов.',2:'Меняйте количество и следите за скидкой продавца.',3:'Несколько позиций объединены в одну отправку.',5:'У каждого продавца своя доставка.',8:'Отключайте скидки по очереди и проверяйте итог.',10:'В стоимость входят только отмеченные позиции.',12:'Измените цену выбранной позиции и проследите за итогом.',13:'Десять товаров в одном заказе.',14:'Две отправки с разными бейджами, промо товара и баннер кошелька.'};
+export const headerTrusts=['Платеж в безопасности','15 мин на проверку'];
+export const deliveryTrusts=['без проверки и отказа','15 мин на проверку'];
+export const chipLabels=['Постоплата','С примеркой'];
+export const offerParts=['190 ₽ за шт','При покупке от 5 штук -10%'];
+export const basicItem = id => ({
+  seller:catalog[id].seller, group:1, price:catalog[id].price, sale:0,
+  title:catalog[id].title, photo:id, offer:false, parts:[...offerParts],
+  stepper:true, guarantee:false, guaranteeOn:false
+});
+export const basicShipment = () => ({
+  address:'Мирской переулок, 10', carrier:'Яндекс', delivery:100, timing:'',
+  badge:'none', badgeText:'есть цена дешевле', badgeColor:'#c2c1be', trusts:[deliveryTrusts[0]],
+  chips:false, labels:[...chipLabels], more:false, moreCount:3, discount:0
+});
+export const flags = () => ({
+  trusts:[...headerTrusts], banner:false,bannerTitle:'Возможна предоплата',
+  bannerSubtitle:'При оплате заказа кошельком',bannerColor:'#f6f1fe',
+  promo:false,bonuses:false,bundle:false,installments:false,installmentOn:false,
+  bonusLimit:20,balance:35,catalogBonuses:false
+});
 export function createPreset(i) {
   if(!presetIds.includes(i))i=3;
-  const n=({3:2,5:3,8:3,10:3,13:10})[i]||1;
+  const n=({3:2,5:3,8:3,10:3,13:10,14:4})[i]||1;
   const s={preset:i, cart:sequence.slice(0,n), quantities:{}, checkoutSelections:{}, items:{}, shipping:{}, deliverySelections:{}, deliveryModes:{}, deliveryChoices:{}, flags:flags(), bonusEnabled:false, paymentMethod:'sbp', promoCode:'',bundleSellers:[checkoutCatalogSeller]};
-  const rich=[1,3,8,13].includes(i);
-  Object.assign(s.flags,{informer:rich,promo:rich,bundle:rich||i===2,bonuses:rich,installments:rich});
-  s.bonusEnabled=[1,8,13].includes(i);
+  const rich=[1,3,8,13,14].includes(i);
+  Object.assign(s.flags,{banner:i===14,promo:rich,bundle:rich||i===2,bonuses:rich,installments:rich});
+  s.bonusEnabled=[1,8,13,14].includes(i);
   if(rich) s.paymentMethod='wallet';
   if(i===8 || i===13) s.promoCode='OFX';
   s.cart.forEach((id,k)=>{
@@ -36,11 +53,21 @@ export function createPreset(i) {
     s.checkoutSelections[id]=!(i===10&&k===1 || i===13&&k===8);
     s.quantities[id]=i===2?3:i===13?k%3+1:1;
     const g=it.group;
-    s.shipping[g]={...basicShipment(),badge:rich?'restriction':'none',more:rich,fit:rich,post:rich,discount:i===8?100:0};
+    s.shipping[g]={...basicShipment(),badge:rich?'restriction':'none',more:rich,chips:rich,discount:i===8?100:0};
     s.deliveryModes[g]=g===2?'courier':g===3?'self':'pickup';
     if(g>1)Object.assign(s.shipping[g],{address:g===2?'Лесная улица, 7':'Садовая улица, 3',timing:g===2?'Завтра, 14–22':'Через 3 дня',delivery:g===2?349:0});
   });
   if(i===12) s.items.loafers.price=11200;
+  if(i===14){
+    for(const [index,id] of s.cart.entries()){
+      const it=s.items[id], photo=index%2?'coat':'loafers';
+      Object.assign(it,{photo,title:catalog[photo].title,price:10000,sale:index%2?6000:2000,
+        seller:index<2?'vladimir':'kirill',group:index<2?1:2,
+        offer:index===0,guarantee:index===0});
+    }
+    s.shipping[2]={...basicShipment(),badge:'restriction',chips:true,more:true};
+    s.shipping[1].badge='lower';
+  }
   return s;
 }
 export const itemOf=(s,id)=>s.items[id] || basicItem(id);
@@ -50,7 +77,9 @@ export const selectedIds=s=>s.cart.filter(id=>s.checkoutSelections[id]!==false);
 export function materialize(s, products) {
   for(const [id,original] of Object.entries(catalog)){
     const it=itemOf(s,id);
-    products[id]={...original,seller:it.seller,price:Math.max(0,it.price-it.sale)};
+    const photo=catalog[it.photo]||original;
+    products[id]={...original,title:it.title,seller:it.seller,price:Math.max(0,it.price-it.sale),
+      image:photo.image,imageCrop:photo.imageCrop,sourceCrop:photo.sourceCrop,screenshotPhoto:photo.screenshotPhoto};
   }
 }
 const cents=n=>Math.round(n*100)/100;
@@ -77,7 +106,7 @@ export function reviewRules(s) {
   for(const g of gs){
     const d=shipOf(s,g);
     if(!d.address.trim())blockers.push('Доставка '+g+' — выберите адрес.');
-    if(d.badge==='restriction' && (s.flags.informer || d.fit))questions.push('Доставка '+g+' — как согласовать плашку «без проверки и отказа» с условиями в макете?');
+    if(d.badge==='restriction' && d.trusts.includes(deliveryTrusts[0]) && (s.flags.trusts.includes(headerTrusts[1]) || (d.chips&&d.labels.includes(chipLabels[1]))))questions.push('Доставка '+g+' — как согласовать плашку «без проверки и отказа» с условиями в макете?');
   }
   return {blockers,questions};
 }

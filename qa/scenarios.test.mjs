@@ -27,7 +27,7 @@ test('Старые ссылки восстанавливают товары и �
   Object.assign(legacy.lines[0],{warranty:'on',serviceFee:999,trust:['Надёжный продавец'],specs:true,term:'post'});
   Object.assign(legacy.shipments[1],{skip:'on',method:'locker'});
   const clean=restore(legacy);
-  assert.equal(clean.shipping[1].post,true);
+  assert(clean.shipping[1].labels.includes('Постоплата'));
   assert.equal(clean.deliveryModes[1],'pickup');
   assert.deepEqual(price(clean),price(s));
   assert(!('warranty' in clean.items.loafers));
@@ -38,4 +38,12 @@ test('Старые ссылки восстанавливают товары и �
 test('Старая ссылка с недоступным товаром сохраняет его исключённым',()=>{
   const data=snapshot(createPreset(3));data.v=1;data.lines[1].available=false;
   assert.deepEqual(selectedIds(restore(data)),['loafers']);
+});
+
+test('Ссылка сохраняет промоблоки обоих продавцов',()=>{
+  const s=createPreset(14);
+  Object.assign(s.flags,{trusts:['Можно проверить'],bannerColor:'#123abc',bannerSubtitle:'По выбранному адресу'});
+  Object.assign(s.shipping[2],{trusts:['Первое','Второе'],labels:['Первое','Второе','Третье'],moreCount:6});
+  Object.assign(s.items.loafers,{photo:'coat',title:'Мой товар',stepper:false,guaranteeOn:true,parts:['Описание','Условия']});
+  assert.deepEqual(snapshot(restore(JSON.parse(JSON.stringify(snapshot(s))))),snapshot(s));
 });
