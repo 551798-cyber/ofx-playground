@@ -64,13 +64,14 @@ body[data-mode=preview] .pg-workspace{display:flex}body[data-mode=preview] .pg-s
 .ofx-installment-switch[aria-checked=true] img{width:37.59px;height:19.734px}
 .ofx-pay{display:flex;align-items:flex-start;gap:6px}
 .ofx-pay .payment-logo{background:none;display:grid;place-items:start;width:114px;height:56px;text-align:left}
-.ofx-wallet,.ofx-payment-method{display:block;position:relative;width:114px;height:51px;border:1px solid #000;border-radius:16px;background:#f2f1f0;font-size:13px;font-weight:400;line-height:16px;white-space:nowrap}
+.ofx-wallet,.ofx-payment-method{display:block;position:relative;width:114px;height:51px;border-radius:16px;background:#ebebeb;font-size:13px;font-weight:400;line-height:16px;white-space:nowrap}
 .ofx-method-icon{position:absolute;left:9px;top:5px;width:19px;height:18px}
 .ofx-method-icon .payment-symbol{position:absolute;top:0;left:0;transform:scale(.375);transform-origin:top left}
 .ofx-method-name{position:absolute;left:10px;right:4px;top:28px;overflow:hidden;text-overflow:ellipsis}
-.ofx-wallet img{position:absolute;top:5px;left:9px;width:19px;height:18px}
-.ofx-wallet-balance,.ofx-wallet-sbp{position:absolute;top:28px}
-.ofx-wallet-balance{left:10px}.ofx-wallet-sbp{left:73px;color:#757575}
+.ofx-wallet{top:-.21px}
+.ofx-wallet-title{position:absolute;left:10px;top:7px;color:#757575}
+.ofx-wallet img{position:absolute;right:8px;top:6px;width:auto;height:auto}
+.ofx-wallet-balance{position:absolute;left:11px;top:27px;color:#000}
 .ofx-pay .pay-button{height:52px;border-radius:16px;background:#000;font-size:15px;font-weight:500;line-height:22px;padding-bottom:2px}
 .ofx-home{height:29px;display:grid;justify-content:center;align-content:end;padding-bottom:7px}.ofx-home:after{content:'';width:134px;height:4px;border-radius:6px;background:black}
 #ofx-dialog{margin:0;position:fixed;border:0;border-radius:24px;padding:20px;width:min(375px,100vw);max-height:80dvh;box-shadow:0 8px 45px #0003;color:#171717}#ofx-dialog::backdrop{background:#16121f45}#ofx-dialog h2{font-size:21px}#ofx-dialog h3{font-size:16px}#ofx-dialog p,#ofx-dialog li{font-size:15px;line-height:21px}#ofx-dialog ul{padding-left:20px}.ofx-sheet-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}.ofx-sheet-head img{width:24px}.ofx-methods{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:15px}.ofx-methods button{background:#f2f1f0;border-radius:20px;padding:7px 10px;font-size:13px}.ofx-methods [aria-pressed=true]{background:#151515;color:white}#ofx-dialog .button{width:100%;margin-top:12px}#ofx-dialog input{margin:6px 0}

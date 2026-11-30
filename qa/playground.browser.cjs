@@ -79,6 +79,18 @@ const engine=process.env.QA_ENGINE||'chromium';
     const geometry=()=>el('.ofx-pay').evaluate(node=>Array.from(node.children,element=>[element.offsetLeft,element.offsetWidth,element.offsetHeight]));
     const layout=await geometry();
     assert.deepEqual(layout,[[16,114,56],[136,223,52]]);
+    const wallet=el('.ofx-wallet');
+    async function checkWallet(){
+      assert.equal(await wallet.locator('.ofx-wallet-title').innerText(),'Кошелёк');
+      assert.equal(normalized(await wallet.locator('.ofx-wallet-balance').innerText()),'1 326 ₽');
+      assert.doesNotMatch(await wallet.innerText(),/СБП/);
+      const logo=wallet.locator('img');
+      assert.equal(await logo.getAttribute('src'),'assets/figma/a9ecb.svg');
+      assert.deepEqual(await logo.evaluate(n=>[n.offsetWidth,n.offsetHeight]),[19,18]);
+      const box=await wallet.evaluate(n=>[getComputedStyle(n).backgroundColor,getComputedStyle(n).borderTopWidth,...Array.from(n.children,c=>[c.offsetLeft,c.offsetTop])]);
+      assert.deepEqual(box,['rgb(235, 235, 235)','0px',[10,7],[87,6],[11,27]]);
+    }
+    await checkWallet();assert.equal(await el('.ofx-pay .pay-button').innerText(),'Пополнить и оплатить');
     const base=await total();
     await click('[data-action=add-recommendation][data-id=premiataLaces]');
     assert.equal(await total()-base,396+175);
@@ -172,6 +184,7 @@ const engine=process.env.QA_ENGINE||'chromium';
       assert.deepEqual(await geometry(),layout);
       assert.deepEqual(await el('.payment-logo > span').evaluate(n=>[n.offsetWidth,n.offsetHeight]),[114,51]);
       assert.equal(await el('.ofx-wallet').count(),Number(id==='wallet'));
+      if(id==='wallet')await checkWallet();
     }
     await click('[data-pg=tab][value=order]');await fold('order-items');await edit('item.title','Моя пара');assert.match(await el('.checkout-item').first().innerText(),/Моя пара/);
     const finalTotal=await total();

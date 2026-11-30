@@ -59,9 +59,9 @@ function makeCheckout({s,products,money,escape:e,image,productPhoto,productPrevi
     const deferred=s.flags.installments&&s.flags.installmentOn;
     const label=deferred?'Оформить рассрочку':topUp?'Пополнить и оплатить':`Оплатить ${money(t.total)}`;
     const symbol=wallet
-      ? `<span class="ofx-wallet">${fig('a9ecb.svg')}<span class="ofx-wallet-balance">${money(method.balance)}</span><span class="ofx-wallet-sbp">СБП</span></span>`
+      ? `<span class="ofx-wallet"><span class="ofx-wallet-title">${e(method.title)}</span>${fig('a9ecb.svg')}<span class="ofx-wallet-balance">${money(method.balance)}</span></span>`
       : `<span class="ofx-payment-method"><span class="ofx-method-icon">${paymentIcon(method.id,image)}</span><span class="ofx-method-name">${e(method.id==='cash'?'Наличными':method.title)}</span></span>`;
-    const methodLabel=wallet?`Кошелёк, ${money(method.balance)}, СБП`:method.title;
+    const methodLabel=wallet?`Кошелёк, ${money(method.balance)}`:method.title;
     const selector=action('payment',symbol,`class="payment-logo" aria-label="Способ оплаты — ${e(methodLabel)}"`);
     const payments=installmentPayments(t.total);
     const installmentText=payments[0]===payments[3]?`${money(payments[0])} × 4 в рассрочку`:`Рассрочка в 4 платежа от ${money(payments[3])}`;
