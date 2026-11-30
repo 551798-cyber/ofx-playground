@@ -1,6 +1,6 @@
-import { makeCheckout } from './checkout-view.mjs?v=photo-checkbox-1';
+import { makeCheckout } from './checkout-view.mjs?v=pickup-partners-1';
 import { createCheckout, catalog, basicItem, basicShipment, itemOf, shipOf, selectedIds, materialize, priceOrder, methods } from './scenarios.mjs?v=free-order-1';
-import { setupWorkbench } from './workbench.mjs?v=free-order-1';
+import { setupWorkbench } from './workbench.mjs?v=pickup-partners-1';
 import { normalizePromoCode } from './promo.mjs?v=summary-promo-1';
 import { sellers as originalSellers, productRecommendations, demoPricing } from './content.js?v=recommendations-1';
 import { q1Product, q1Seller } from './q1-card-data.mjs?v=1';
@@ -8,7 +8,7 @@ import { q1Card, setupQ1Card } from './q1-card.mjs?v=1';
 import { checkoutCatalogSeller } from './checkout-catalog.mjs?v=1';
 import { bundlePage, bundleProgress, prepareBundleCatalog } from './bundle.mjs?v=catalog-1';
 import { listingBody } from './listing.js?v=card-cleanup-1';
-import { setupDelivery } from './delivery.mjs?v=address-fee-1';
+import { setupDelivery } from './delivery.mjs?v=pickup-partners-1';
 import { selectDeliveryMethod, courierSelection, sellerAddress } from './delivery-modes.mjs?v=address-fee-1';
 import { setupPayment, paymentIcon, paymentMethods } from './payment.mjs?v=wallet-sbp-1';
 import { setupInfoSheets } from './info-sheets.mjs?v=info-1';
@@ -220,7 +220,7 @@ function syncOrder() {
       const group=Math.max(0,...shipments.values())+1;
       const seller=sellers[item.seller];
       state.shipping[group]={...basicShipment(),seller:item.seller,carrier:seller.carrier,
-        delivery:item.seller==='vladimir'?175:seller.delivery,address:seller.address,timing:seller.timing};
+        delivery:item.seller==='vladimir'?175:seller.delivery,address:seller.address||'',timing:seller.timing};
       shipments.set(item.seller,group);
     }
     item.group=shipments.get(item.seller);
@@ -467,7 +467,7 @@ async function start() {
   document.querySelector('#retry').hidden = true;
   message.textContent = 'Загружаем прототип…';
   try {
-    const response = await fetch('./assets.json?v=wallet-sbp-1', { signal: AbortSignal.timeout(15000) });
+    const response = await fetch('./assets.json?v=pickup-partners-1', { signal: AbortSignal.timeout(15000) });
     if (!response.ok) throw new Error('Asset manifest unavailable');
     const manifest = await response.json();
     const urls = [...new Set(manifest.assets.filter(a => a.kind === 'image' && a.used && (a.path.startsWith('assets/figma/') || !a.path.includes('/',7))).map(a => a.path))];
@@ -536,6 +536,6 @@ dialog.addEventListener('click',ev=>{
   }
 });
 
-const workbench=setupWorkbench({s:state,sellers,paymentMethods,escape,render,totals,changeMethod,closeLayers});
+const workbench=setupWorkbench({s:state,paymentMethods,escape,render,totals,changeMethod,closeLayers});
 document.querySelector('#retry').addEventListener('click', start);
 start();

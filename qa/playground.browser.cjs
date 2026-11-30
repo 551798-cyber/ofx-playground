@@ -66,8 +66,31 @@ const engine=process.env.QA_ENGINE||'chromium';
     assert.match(await el('#scenario').innerText(),/без проверки и отказа/);
     await path('informer.lower').uncheck();assert.equal(await el('.ofx-badge.lower').count(),0);
     await path('informer.restriction').uncheck();assert.equal(await el('.ofx-badge').count(),0);
-    await click('.ofx-next');await click('[data-sheet=address]');await click('[data-delivery-action=map]');await click('[data-delivery-action=confirm-point]');
-    assert(await el('#delivery-layer').isHidden());
+    await click('[data-pg=tab][value=order]');await fold('order-ship');
+    assert.equal(await path('item.seller').count(),0);
+    assert.deepEqual(await path('pickup').locator('option:not(:disabled)').allTextContents(),['5Post','Яндекс','Почта России']);
+    const carrier=el('.ofx-carrier').first(), logo=carrier.locator('.ofx-carrier-icon');
+    assert.equal(await logo.getAttribute('src'),'assets/figma/a9ecb.svg');
+    assert.deepEqual(await logo.evaluate(n=>[n.offsetWidth,n.offsetHeight]),[19,18]);
+    const subtotalWithoutFirstDelivery=await total()-Number(await path('ship.delivery').inputValue());
+    for(const [id,name,file,fee] of [['fivepost','5Post','delivery/5post.png',19],['yandex','Яндекс','60d3d.png',1],['post','Почта России','delivery/139e1.png',120]]){
+      await path('pickup').selectOption(id);
+      assert.equal(await carrier.locator('strong').innerText(),name);
+      assert.equal(await logo.getAttribute('src'),'assets/'+file);
+      assert.deepEqual(await logo.evaluate(n=>[n.offsetWidth,n.offsetHeight]),[16,16]);
+      assert.equal(await total(),subtotalWithoutFirstDelivery+fee);
+    }
+    for(const mode of ['courier','self']){
+      await path('method').selectOption(mode);assert.equal(await path('pickup').count(),0);
+    }
+    await path('method').selectOption('pickup');assert.equal(await path('pickup').inputValue(),'post');
+    await click('.ofx-next');await click('[data-sheet=address]');
+    assert.equal(await el('input[name=pickup-address]:checked').inputValue(),'post');
+    await click('[data-delivery-action=map]');await click('[data-point=fivepost]');
+    assert.equal(await el('.pickup-logo').getAttribute('src'),'assets/delivery/5post.png');
+    await click('[data-delivery-action=confirm-point]');assert(await el('#delivery-layer').isHidden());
+    assert.equal(await path('pickup').inputValue(),'fivepost');
+    assert.equal(await total(),subtotalWithoutFirstDelivery+19);
     for(const id of ['sbp','cash','sber','tbank','new-card','wallet']){
       await click('.ofx-pay .payment-logo');await click('.payment-option[data-method='+id+']');
       assert.deepEqual(await geometry(),layout);

@@ -1,3 +1,4 @@
+import { pickupLogo } from './pickup-points.mjs';
 import { itemOf, shipOf, groupsOf, selectedIds, methods, informerTypes, informerText } from './scenarios.mjs?v=free-order-1';
 import { checkoutRecommendations } from './content.js';
 
@@ -17,6 +18,7 @@ function makeCheckout({s,products,money,escape:e,image,productPhoto,productPrevi
   function shipment(g,t){
     const d=shipOf(s,g),ids=s.cart.filter(id=>itemOf(s,id).group===g),mode=s.deliveryModes[g]||'pickup';
     const carrier=mode==='pickup'?d.carrier:methods[mode], title=e(carrier);
+    const logo=mode==='pickup'&&pickupLogo(d);
     const expanded=ids.some(id=>itemOf(s,id).offer || itemOf(s,id).guarantee);
     const badges=d.chips?d.labels.map((label,i)=>(i<2?fig(['788cc.svg','ab92a.svg'][i]):'')+e(label)):[];
     if(d.chips && d.more)badges.push('Ещё '+d.moreCount+' '+fig('d1c46.svg'));
@@ -24,7 +26,7 @@ function makeCheckout({s,products,money,escape:e,image,productPhoto,productPrevi
       const color=type.colorField?` style="background:${d[type.colorField]}"`:'';
       return action('shipping-options',e(informerText(type,d))+' '+fig(type.icon),`class="ofx-badge ${type.id}"${color} data-seller="${g}"`);
     }).join('');
-    return `<section class="seller-group" data-seller="${g}" aria-label="Доставка ${g}"><div class="ofx-delivery"><div class="ofx-carrier">${mode==='pickup'?image(d.deliveryIcon||(d.carrier==='Авито'?'delivery/56c9e.png':d.carrier==='Почта России'?'delivery/139e1.png':'figma/60d3d.png'),'ofx-carrier-icon'):''}<strong>${title}</strong>${informers}</div><p>${e(d.address||'Выберите адрес')}</p>${d.timing?`<small>${e(d.timing)}</small>`:''}${action('shipping-options',fig('delivery-next.svg'),`data-seller="${g}" class="ofx-next" aria-label="Изменить доставку ${g}"`)}</div>${badges.length?`<div class="ofx-benefits">${badges.map((v,i)=>action('shipping-options',v,`data-seller="${g}" class="${d.more&&i===badges.length-1?'see-more':''}"`)).join('')}</div>`:''}<div class="group-products">${ids.map(id=>item(id,t,expanded)).join('')}</div></section>`;
+    return `<section class="seller-group" data-seller="${g}" aria-label="Доставка ${g}"><div class="ofx-delivery"><div class="ofx-carrier">${logo?image(logo,'ofx-carrier-icon'):''}<strong>${title}</strong>${informers}</div><p>${e(d.address||'Выберите адрес')}</p>${d.timing?`<small>${e(d.timing)}</small>`:''}${action('shipping-options',fig('delivery-next.svg'),`data-seller="${g}" class="ofx-next" aria-label="Изменить доставку ${g}"`)}</div>${badges.length?`<div class="ofx-benefits">${badges.map((v,i)=>action('shipping-options',v,`data-seller="${g}" class="${d.more&&i===badges.length-1?'see-more':''}"`)).join('')}</div>`:''}<div class="group-products">${ids.map(id=>item(id,t,expanded)).join('')}</div></section>`;
   }
   const row=(label,right,a='',attrs='')=>`<${a?'button':'div'} class="ofx-row" ${a?`data-action="${a}"`:''} ${attrs}><span>${label}</span><span>${right}</span></${a?'button':'div'}>`;
   const red=v=>`<em>−${money(v)}</em>`;

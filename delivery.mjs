@@ -1,10 +1,6 @@
 import { sellerMapPage, courierPage, courierSelection, sellerAddress } from './delivery-modes.mjs?v=address-fee-1';
 
-export const pickupPoints = {
-  avito: { id: 'avito', carrier: 'Авито', title: 'Авито', address: 'Лесная пр-д, 25к3', label: 'Пункт выдачи Авито, Лесная пр-д, 25к3', timing: '1–2 дня', delivery: 100, storage: '10 дней', hint: 'Лучшая цена', deliveryIcon: 'delivery/56c9e.png', x: 55, y: 61 },
-  post: { id: 'post', carrier: 'Почта России', title: 'Почта России', address: 'Кожевническая, 5', label: 'Почта России, Кожевническая, 5', timing: '2–4 дня', delivery: 120, storage: '10 дней', hint: 'Заказывали в прошлый раз', deliveryIcon: 'delivery/139e1.png', x: 20, y: 33 },
-  yandex: { id: 'yandex', carrier: 'Яндекс', title: 'Яндекс Доставка', address: 'Санкт-Петербург, Пулковское шоссе, 71к2', label: 'Яндекс Доставка, Пулковское шоссе, 71к2', timing: '4–7 дней', delivery: 1, oldPrice: 719, storage: '7 дней', hint: 'При оплате кошельком', deliveryIcon: '60d3d.png', x: 77, y: 38 },
-};
+import { pickupPoints, pickupFor } from './pickup-points.mjs';
 
 export function setupDelivery({ app, state, render, image, icon, statusBar, money, escape, orderSummary }) {
   const layer = document.querySelector('#delivery-layer');
@@ -14,17 +10,16 @@ export function setupDelivery({ app, state, render, image, icon, statusBar, mone
   let ignoreClick = false;
 
   function addressSheet() {
-    const ids = ['avito', 'post'];
-    if (flow.addressId === 'yandex') ids.push('yandex');
+    const ids = Object.keys(pickupPoints);
     return `<button class="delivery-scrim" data-delivery-action="close" aria-label="Закрыть выбор адреса" tabindex="-1"></button>
       <section class="address-sheet" role="dialog" aria-modal="true" aria-labelledby="address-title" tabindex="-1">
         <button class="sheet-grip" data-delivery-action="close" aria-label="Закрыть выбор адреса"><span></span></button>
         <h2 id="address-title">Адрес</h2>
         <div class="address-sheet-body"><div class="address-options" role="radiogroup" aria-label="Рекомендованные адреса">${ids.map(id => {
           const p = pickupPoints[id];
-          return `<label class="address-option"><input type="radio" name="pickup-address" value="${id}" ${id === flow.addressId ? 'checked' : ''}><span><span class="address-option-title">${escape(p.label)}</span><span class="address-option-hint">${escape(p.hint)} · ${p.timing} · ${money(p.delivery)}</span></span></label>`;
+          return `<label class="address-option"><input type="radio" name="pickup-address" value="${id}" ${id === flow.addressId ? 'checked' : ''}><span><span class="address-option-title">${escape(p.label)}</span><span class="address-option-hint">${p.hint?escape(p.hint)+' · ':''}${p.timing} · ${money(p.delivery)}</span></span></label>`;
         }).join('')}</div><button class="new-address" data-delivery-action="map">${image('delivery/add.svg')}<span>Добавить новый адрес</span></button></div>
-        <footer class="address-sheet-footer"><button class="button primary" data-delivery-action="confirm-address">Выбрать</button><div class="home-indicator" aria-hidden="true"></div></footer>
+        <footer class="address-sheet-footer"><button class="button primary" data-delivery-action="confirm-address" ${flow.addressId?'':'disabled'}>Выбрать</button><div class="home-indicator" aria-hidden="true"></div></footer>
       </section>`;
   }
 
@@ -36,7 +31,7 @@ export function setupDelivery({ app, state, render, image, icon, statusBar, mone
       <div class="map-filters horizontal"><button disabled aria-label="Фильтры">${image('delivery/f5b4a.svg')}</button><button disabled>Службы доставки ${image('delivery/23189.svg')}</button><button disabled>Без выходных</button><button disabled>Есть примерка</button></div>
       <section class="pickup-detail ${flow.expanded ? 'expanded' : ''}" aria-labelledby="pickup-title">
         <button class="sheet-grip" data-delivery-action="expand" aria-expanded="${flow.expanded}" aria-controls="pickup-extra" aria-label="${flow.expanded ? 'Свернуть' : 'Развернуть'} карточку пункта"><span></span></button>
-        <div class="pickup-detail-body"><div class="pickup-heading"><div><h2 id="pickup-title">${p.title}</h2><p>${escape(p.address)}</p></div>${image(p.deliveryIcon,'pickup-logo')}</div><div class="pickup-tags"><span>Доставка ${p.timing}</span><span>Хранение ${p.storage}</span></div>
+        <div class="pickup-detail-body"><div class="pickup-heading"><div><h2 id="pickup-title">${p.title}</h2><p>${escape(p.address)}</p></div>${image(p.deliveryIcon,'pickup-logo')}</div><div class="pickup-tags"><span>Доставка ${p.timing}</span>${p.storage?`<span>Хранение ${p.storage}</span>`:''}</div>
           <div id="pickup-extra" ${flow.expanded ? '' : 'hidden'}><h3>Время работы</h3><p>Пн — вс: 9:00–21:00</p><h3>Особенности</h3><span class="pickup-feature">15 минут на проверку</span></div></div>
         <footer class="pickup-footer"><div class="pickup-price"><span>Авито Доставка${p.oldPrice ? ' с кошельком' : ''}</span><span>${p.oldPrice ? `<s>${money(p.oldPrice)}</s> ` : ''}<strong>${money(p.delivery)}</strong></span></div><button class="button primary" data-delivery-action="confirm-point">Доставить сюда</button><div class="home-indicator" aria-hidden="true"></div></footer>
       </section>
@@ -90,7 +85,11 @@ export function setupDelivery({ app, state, render, image, icon, statusBar, mone
   }
 
   layer.addEventListener('change', event => {
-    if (event.target.matches('input[name="pickup-address"]')) flow.addressId = event.target.value;
+    if (event.target.matches('input[name="pickup-address"]')) {
+      flow.addressId = event.target.value;
+      flow.mapId = flow.addressId;
+      layer.querySelector('[data-delivery-action=confirm-address]').disabled=false;
+    }
     if (event.target.matches('input[name="courier-slot"]')) flow.slotId = event.target.value;
   });
   layer.addEventListener('click', event => {
@@ -145,9 +144,10 @@ export function setupDelivery({ app, state, render, image, icon, statusBar, mone
     if (!state.cart.length || trigger.closest('.seller-group')?.dataset.seller !== sellerId) return;
     ignoreClick = false;
     opener = trigger;
-    const selected = state.deliverySelections[sellerId]?.id;
+    const shipment = {...state.shipping[sellerId],...state.deliverySelections[sellerId]};
+    const selected = pickupFor(shipment)?.id;
     const mode = state.deliveryModes?.[sellerId] || 'pickup';
-    flow = { sellerId, phase: mode==='self'?'seller-map':mode==='courier'?'courier':'address', addressId: selected || 'avito', mapId: selected || 'yandex', slotId:state.deliverySelections[sellerId]?.slotId || 'today-evening', expanded: false };
+    flow = { sellerId, phase: mode==='self'?'seller-map':mode==='courier'?'courier':'address', addressId: selected, mapId: selected || 'yandex', slotId:shipment.slotId || 'today-evening', expanded: false };
     draw();
   } };
 }

@@ -1,6 +1,7 @@
+import { pickupPoints, pickupFor } from './pickup-points.mjs';
 import { catalog, sequence, basicItem, itemOf, shipOf, groupsOf, methods, headerTrusts, deliveryTrusts, chipLabels, offerParts, informerTypes, informerText } from './scenarios.mjs?v=free-order-1';
 
-function setupWorkbench({s,sellers,paymentMethods,escape,render,totals,changeMethod,closeLayers}){
+function setupWorkbench({s,paymentMethods,escape,render,totals,changeMethod,closeLayers}){
   const $=x=>document.querySelector(x);
   let section='promo', target='', group=1;
   let mode=new URLSearchParams(location.search).get('mode')==='preview'?'preview':'playground';
@@ -27,13 +28,16 @@ function setupWorkbench({s,sellers,paymentMethods,escape,render,totals,changeMet
     return countControl()+productChoice()+input('Название','item.title',it.title,'text')+
       select('Фотография','item.photo',Object.fromEntries(Object.entries(catalog).map(([k,p])=>[k,p.title])),it.photo)+
       input('Базовая цена, ₽','item.price',it.price)+input('Количество, шт.','quantity',s.quantities[target])+
-      select('Продавец','item.seller',Object.fromEntries(Object.entries(sellers).map(([k,v])=>[k,v.name])),it.seller)+
       toggle('Включён в заказ','selected',s.checkoutSelections[target]!==false);
   }
   function order(){
-    const sh=shipOf(s,group);
+    const sh=shipOf(s,group), mode=s.deliveryModes[group]||'pickup';
+    const point=pickupFor(sh);
+    const current=point?'':`<option disabled hidden selected value="">${escape(sh.carrier)}</option>`;
+    const providers=Object.fromEntries(Object.entries(pickupPoints).map(([id,p])=>[id,p.carrier]));
+    const pickup=mode==='pickup'?`<label class="pg-field"><span>Служба ПВЗ</span><select data-path="pickup">${current}${opts(providers,point?.id)}</select></label>`:'';
     return fold('order-items','Товары',orderItems())+
-      (s.cart.length?fold('order-ship','Доставка',shipmentChoice()+select('Способ','method',methods,s.deliveryModes[group]||'pickup')+
+      (s.cart.length?fold('order-ship','Доставка',shipmentChoice()+select('Способ получения','method',methods,mode)+pickup+
         input('Адрес','ship.address',sh.address,'text')+input('Срок получения','ship.timing',sh.timing,'text')+input('Тариф, ₽','ship.delivery',sh.delivery)):'')+
       fold('order-pay','Оплата',select('Способ оплаты','paymentMethod',Object.fromEntries(paymentMethods.map(x=>[x.id,x.title])),s.paymentMethod));
   }
@@ -124,6 +128,7 @@ function setupWorkbench({s,sellers,paymentMethods,escape,render,totals,changeMet
     else if(scope==='sellerBundle'){const seller=itemOf(s,target).seller;s.bundleSellers=s.bundleSellers.filter(id=>id!==seller);if(v)s.bundleSellers.push(seller)}
     else if(scope==='selected')s.checkoutSelections[target]=v;
     else if(scope==='method')changeMethod(group,v);
+    else if(scope==='pickup' && pickupPoints[v])s.deliverySelections[group]={...pickupPoints[v]};
     else if(scope==='item'){
       const it=s.items[target]??=basicItem(target);
       it[key]=key==='title'?(v.trim()||it.title):v;
