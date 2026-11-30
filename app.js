@@ -1,7 +1,6 @@
-import { makeCheckout } from './checkout-view.mjs?v=wallet-sbp-1';
-import { createPreset, catalog, basicItem, basicShipment, itemOf, shipOf, groupsOf, selectedIds, materialize, priceOrder, methods, alignSellerGroups } from './scenarios.mjs?v=promo-controls-3';
-import { fromURL } from './scenario-storage.mjs?v=promo-controls-3';
-import { setupWorkbench } from './workbench.mjs?v=promo-controls-3';
+import { makeCheckout } from './checkout-view.mjs?v=free-order-1';
+import { createCheckout, catalog, basicItem, basicShipment, itemOf, shipOf, selectedIds, materialize, priceOrder, methods } from './scenarios.mjs?v=free-order-1';
+import { setupWorkbench } from './workbench.mjs?v=free-order-1';
 import { normalizePromoCode } from './promo.mjs?v=summary-promo-1';
 import { sellers as originalSellers, productRecommendations, demoPricing } from './content.js?v=recommendations-1';
 import { q1Product, q1Seller } from './q1-card-data.mjs?v=1';
@@ -57,10 +56,10 @@ const gap = () => '<div class="space"></div>';
 const quantity = id => state.quantities[id] || 0;
 const cartCount = () => state.cart.reduce((sum, id) => sum + quantity(id), 0);
 const selectedCart = () => selectedIds(state);
-Object.assign(state,createPreset(14),{screen:requestedProduct?'product':'checkout'});
-if(requestedProduct){
-  Object.assign(state,createPreset(0),{cart:[],items:{},quantities:{},shipping:{},paymentMethod:'wallet',bonusEnabled:true});
-  Object.assign(state.flags,{bundle:true,promo:true,bonuses:true,catalogBonuses:true});
+Object.assign(state,createCheckout(),{screen:requestedProduct?'product':'checkout'});
+if(!requestedProduct){
+  state.cart.push(q1Product.id);
+  state.quantities[q1Product.id]=1;
 }
 materialize(state,products);
 const bundleCount = () => selectedCart().filter(id => products[id].seller === state.bundleSeller).reduce((sum,id) => sum + quantity(id),0);
@@ -127,7 +126,7 @@ function checkoutRec(id, index) {
   return `<article class="checkout-rec"><button class="card-open" data-action="product" data-id="${id}" aria-label="Открыть товар: ${escape(p.title)}">${productPhoto(p,'card-picture')}</button><div class="rec-info"><button class="card-open" data-action="product" data-id="${id}"><strong>${money(p.price)}</strong><p class="name">${escape(p.title)}</p></button>${image('93c6e.svg','rec-heart')}<p class="seller">${sellers[p.seller].name}</p><div class="rec-control" data-id="${id}" data-recommendation="${index}">${recommendationControl(id)}</div></div></article>`;
 }
 
-const checkout = makeCheckout({s:state,products,sellers,money,escape,image,productPhoto,productPreview,quantityStepper,checkoutRec,header,statusBar,paymentIcon,paymentMethods,countLabel,totals});
+const checkout = makeCheckout({s:state,products,money,escape,image,productPhoto,productPreview,quantityStepper,checkoutRec,header,paymentIcon,paymentMethods,countLabel,totals});
 const checkoutPage=checkout.page;
 function editPromo() {
   state.promoDraft = state.promoCode;
@@ -213,20 +212,24 @@ function changeCheckoutQuantity(id, delta, trigger) {
   }
 }
 
-function render(scrollTop = 0) {
+function syncOrder() {
+  const shipments=new Map(Object.entries(state.shipping).map(([group,shipment])=>[shipment.seller,Number(group)]));
   for(const id of state.cart){
-    if(!state.items[id]){
-      const it=state.items[id]=basicItem(id);
-      const peer=state.cart.find(k=>k!==id&&state.items[k]?.seller===it.seller);
-      it.group=peer?itemOf(state,peer).group:Math.min(10,Math.max(0,...state.cart.filter(k=>k!==id).map(k=>state.items[k]?.group||0))+1);
-      if(!state.shipping[it.group]){
-        const seller=sellers[it.seller];
-        state.shipping[it.group]={...basicShipment(),carrier:seller.carrier,delivery:it.seller==='vladimir'?175:seller.delivery,address:seller.address,timing:seller.timing};
-      }
+    const item=state.items[id]??=basicItem(id);
+    if(!shipments.has(item.seller)){
+      const group=Math.max(0,...shipments.values())+1;
+      const seller=sellers[item.seller];
+      state.shipping[group]={...basicShipment(),seller:item.seller,carrier:seller.carrier,
+        delivery:item.seller==='vladimir'?175:seller.delivery,address:seller.address,timing:seller.timing};
+      shipments.set(item.seller,group);
     }
+    item.group=shipments.get(item.seller);
   }
-  alignSellerGroups(state);
   materialize(state,products);
+}
+
+function render(scrollTop = 0) {
+  syncOrder();
   hidePurchaseToast();
   productActions.hideToast();
   const isBundle = state.screen === 'bundle';
@@ -251,6 +254,7 @@ function changeBundleQuantity(id, delta, trigger) {
     state.cart = state.cart.filter(itemId => itemId !== id);
     delete state.checkoutSelections[id];
   } else if (previous === 0) state.checkoutSelections[id] = true;
+  syncOrder();
   if (beforeCount < 3 && bundleCount() >= 3) state.discountsExpanded = true;
   const control = trigger.closest('.rec-control');
   if (previous && next) control.querySelector('.quantity-value').textContent = next;
@@ -477,9 +481,6 @@ async function start() {
       if (!faces.length) throw new Error(`Font unavailable: ${font.family} ${font.weight}`);
     }));
     await document.fonts.ready;
-    let shared;
-    try { shared=await fromURL() } catch {workbench.notify('Ссылка повреждена. Открыт исходный сценарий.')}
-    if(shared)Object.assign(state,shared,{screen:'checkout'});
     render();
     await new Promise(requestAnimationFrame);
     app.inert = false; app.setAttribute('aria-busy','false'); loader.hidden = true;
@@ -535,15 +536,6 @@ dialog.addEventListener('click',ev=>{
   }
 });
 
-function resetScenario(next){
-  closeLayers();
-  Object.assign(state,next,{screen:'checkout',stack:[],promoEditing:false,productsExpanded:false,deliveryExpanded:false,discountsExpanded:false});
-  render();
-}
-const workbench=setupWorkbench({s:state,products,sellers,paymentMethods,money,escape,render,totals,changeMethod,closeLayers,reset:resetScenario});
-window.addEventListener('hashchange',async()=>{
-  try{const shared=await fromURL();if(shared)resetScenario(shared)}
-  catch{workbench.notify('Не удалось открыть сценарий по ссылке')}
-});
+const workbench=setupWorkbench({s:state,sellers,paymentMethods,escape,render,totals,changeMethod,closeLayers});
 document.querySelector('#retry').addEventListener('click', start);
 start();
