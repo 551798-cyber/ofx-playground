@@ -25,7 +25,7 @@ function makeCheckout({s,products,money,escape:e,image,productPhoto,productPrevi
       const graphic=icon?fig(icon):'';
       return (icon==='a6147.svg'?`<span class="condition-eye">${graphic}</span>`:graphic)+e(label);
     });
-    if(d.more)badges.push('Ещё '+d.moreCount+' '+fig('d1c46.svg'));
+    if(d.more)badges.push('Ещё '+d.moreCount);
     const details=deliveryLine(money,Math.max(0,d.delivery-d.discount),d.timing,d.address||'Выберите адрес');
     const type=informerTypes[d.informer];
     const informer=type?`<span class="ofx-badge" style="background:${type.color}">${e(type.label)}${fig(type.icon)}</span>`:'';

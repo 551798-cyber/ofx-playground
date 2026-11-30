@@ -1,6 +1,6 @@
 import { setupOrderBlocks } from './order-blocks.mjs?v=condition-options-1';
 import { deliveryLine } from './delivery-line.mjs';
-import { makeCheckout } from './checkout-view.mjs?v=condition-options-1';
+import { makeCheckout } from './checkout-view.mjs?v=summary-regular-1';
 import { createCheckout, catalog, itemOf, shipOf, selectedIds, materialize, priceOrder, installmentPayments, methods } from './scenarios.mjs?v=condition-options-1';
 import { setupWorkbench } from './workbench.mjs?v=condition-options-1';
 import { normalizePromoCode } from './promo.mjs?v=summary-promo-1';

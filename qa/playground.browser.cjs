@@ -55,6 +55,12 @@ const engine=process.env.QA_ENGINE||'chromium';
     }
     assert.equal(await lineText(),'51 ₽ · 1–2 дня · Мирской переулок, 10');
     assert.equal(await firstLine.evaluate(n=>n.offsetHeight),20);
+    const summaryFonts=await el('.ofx-summary .ofx-row :is(span,button,small,em)').evaluateAll(nodes=>nodes.map(n=>[getComputedStyle(n).fontFamily,getComputedStyle(n).fontWeight]));
+    const deliveryFont=await firstLine.evaluate(n=>[getComputedStyle(n).fontFamily,getComputedStyle(n).fontWeight]);
+    assert.equal(deliveryFont[1],'400');
+    for(const style of summaryFonts)assert.deepEqual(style,deliveryFont);
+    assert.equal(await el('.see-more img').count(),0);
+    await click('.see-more');assert(await el('#ofx-dialog').isVisible());await click('#ofx-dialog [data-sheet=close]');
     const more=id=>el('.ofx-item-more[data-id="'+id+'"]');
     await more('puma').click();
     assert.deepEqual(await el('[data-item-command]').allTextContents(),['Добавить в избранное','Найти похожее','Удалить']);
@@ -204,7 +210,7 @@ const engine=process.env.QA_ENGINE||'chromium';
     assert.deepEqual(await path('size.ship.labels').locator('option').allTextContents(),['1','2']);
     assert.equal(await path('size.ship.labels').inputValue(),'2');assert(await path('ship.more').isChecked());
     const benefits=i=>blocks.nth(i).locator('.ofx-benefits button');
-    assert.equal(await benefits(1).count(),3);assert.deepEqual(await benefits(0).allTextContents(),['Постоплата','С примеркой','Ещё 3 ']);
+    assert.equal(await benefits(1).count(),3);assert.deepEqual(await benefits(0).allTextContents(),['Постоплата','С примеркой','Ещё 3']);
     await path('ship.more').uncheck();await path('size.ship.labels').selectOption('1');
     assert.equal(await benefits(1).count(),1);
     const conditions=[
