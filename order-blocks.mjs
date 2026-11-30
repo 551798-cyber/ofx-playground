@@ -1,5 +1,6 @@
-import { basicItem, basicShipment, catalog, sequence } from './scenarios.mjs?v=order-blocks-1';
+import { basicItem, basicShipment, catalog, sequence } from './scenarios.mjs?v=condition-options-1';
 
+export const maxProductsPerBlock = 4;
 export const blockNumbers = [1, 2, 3];
 const inventory = [...new Set([...sequence, ...Object.keys(catalog)])];
 
@@ -15,8 +16,7 @@ export function setupOrderBlocks(s, sellers) {
   }
 
   function capacity(group) {
-    const emptyOthers = blockNumbers.filter(n => n !== group && !paused.has(n) && !itemsIn(n).length);
-    return itemsIn(group).length + Math.max(0, availableItems().length - emptyOthers.length);
+    return maxProductsPerBlock - (paused.get(group)?.length || 0);
   }
 
   function initShipment(group, sellerId) {
@@ -44,31 +44,38 @@ export function setupOrderBlocks(s, sellers) {
     paused.delete(group);
   }
 
-  // Purchases from the checkout, listing and recommendations use the same three slots.
-  function sync() {
-    // Adding one recommendation only returns that line, even when its block was paused.
-    for (const [group,lines] of paused) {
-      const remaining = lines.filter(line => !s.cart.includes(line.id));
+  function addProduct(id) {
+    if (s.cart.includes(id)) return true;
+    const item = s.items[id] || basicItem(id);
+    const previous = s.items[id]?.group;
+    const reserved = paused.get(previous) || [];
+    const returning = reserved.some(line => line.id === id);
+    const available = blockNumbers.filter(g => itemsIn(g).length < capacity(g));
+    const vacant = available.find(g => !paused.has(g) && !itemsIn(g).length);
+    let group = previous;
+    if (!returning && !available.includes(previous)) {
+      group = available.find(g => s.shipping[g]?.seller === item.seller) || vacant
+        || available.find(g => itemsIn(g).some(key => s.items[key].seller === item.seller))
+        || available[0];
+    }
+    if (!group) return false;
+    if (returning) {
+      const remaining = reserved.filter(line => line.id !== id);
       if (remaining.length) paused.set(group, remaining);
       else paused.delete(group);
     }
-    for (const id of s.cart) {
-      if (s.items[id] && s.shipping[s.items[id].group]) continue;
-      const item = basicItem(id);
-      const free = blockNumbers.filter(n => !paused.has(n) && !itemsIn(n).length);
-      let group = blockNumbers.find(n => s.shipping[n]?.seller === item.seller);
-      if (free.length > availableItems().length && !free.includes(group)) group = undefined;
-      if (!group) {
-        group = free[0];
-        if (group) initShipment(group, item.seller);
-        else {
-          group = blockNumbers.find(n => itemsIn(n).some(key => s.items[key].seller === item.seller))
-            || blockNumbers.find(n => itemsIn(n).length) || blockNumbers[0];
-        }
-      }
-      item.group = group;
-      s.items[id] = item;
+    if (!s.shipping[group] || (group === vacant && s.shipping[group].seller !== item.seller)) {
+      initShipment(group, item.seller);
     }
+    item.group = group;
+    s.items[id] = item;
+    s.cart.push(id);
+    s.quantities[id] = 1;
+    s.checkoutSelections[id] = true;
+    return true;
+  }
+
+  function sync() {
     s.cart.sort((a,b) => s.items[a].group - s.items[b].group);
   }
 
@@ -119,5 +126,5 @@ export function setupOrderBlocks(s, sellers) {
     }
   }
 
-  return {sync, itemsIn, capacity, setEnabled, resize};
+  return {sync, addProduct, itemsIn, capacity, setEnabled, resize};
 }

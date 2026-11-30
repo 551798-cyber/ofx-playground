@@ -184,6 +184,7 @@ const engine=process.env.QA_ENGINE||'chromium';
     assert.equal(await el('.pg-block-switch').count(),3);
     assert(await switchFor(1).isChecked());assert(!await switchFor(2).isChecked());assert(!await switchFor(3).isChecked());
     assert(await el('#block-settings-2').isHidden());
+    assert.deepEqual(await path('blockSize').locator('option').allTextContents(),['1','2','3','4']);
     await path('blockSize').selectOption('2');
     for(const n of [3,2]){
       await switchFor(n).check();editingBlock=n;await path('blockSize').selectOption('2');
@@ -201,14 +202,35 @@ const engine=process.env.QA_ENGINE||'chromium';
     await click('[data-pg=tab][value=promo]');await fold('shipping');await fold('goods');
     assert.equal(await path('group').inputValue(),middle);
     assert.deepEqual(await path('size.ship.labels').locator('option').allTextContents(),['1','2']);
-    await path('size.ship.labels').selectOption('2');await path('ship.more').check();
+    assert.equal(await path('size.ship.labels').inputValue(),'2');assert(await path('ship.more').isChecked());
     const benefits=i=>blocks.nth(i).locator('.ofx-benefits button');
-    assert.equal(await benefits(1).count(),3);assert.equal(await benefits(0).count(),1);
+    assert.equal(await benefits(1).count(),3);assert.deepEqual(await benefits(0).allTextContents(),['Постоплата','С примеркой','Ещё 3 ']);
     await path('ship.more').uncheck();await path('size.ship.labels').selectOption('1');
     assert.equal(await benefits(1).count(),1);
+    const conditions=[
+      ['Постоплата','788cc',16,16],['С примеркой','ab92a',14,16],['Без примерки','7056f',14,16],
+      ['Без проверки','f7576',16,20],['15 минут на проверку','a6147',16,20]
+    ];
+    const firstCondition=path('part.ship.labels.0');
+    assert.deepEqual(await firstCondition.locator('option').allTextContents(),conditions.map(row=>row[0]));
+    for(const [label,icon,w,h] of conditions){
+      await firstCondition.selectOption(label);
+      const chip=benefits(1).first(),img=chip.locator('img');
+      assert.equal(await chip.innerText(),label);
+      assert.equal(await img.getAttribute('src'),'assets/figma/'+icon+'.svg');
+      assert.deepEqual(await img.evaluate(n=>[n.offsetWidth,n.offsetHeight,n.complete&&n.naturalWidth>0]),[w,h,true]);
+      assert.equal(await chip.evaluate(n=>n.offsetHeight),28);
+    }
+    await path('size.ship.labels').selectOption('2');
+    assert.equal(await path('part.ship.labels.1').inputValue(),'Постоплата');
+    assert(!await path('part.ship.labels.1').locator('option').allTextContents().then(options=>options.includes('15 минут на проверку')));
     const itemIds=await blocks.nth(1).locator('.checkout-item').evaluateAll(nodes=>nodes.map(n=>n.dataset.productId));
     assert.deepEqual(await path('target').locator('option').evaluateAll(nodes=>nodes.map(n=>n.value)),itemIds);
     await path('target').selectOption(itemIds[1]);await path('item.offer').check();
+    assert.equal(await path('size.item.parts').inputValue(),'1');
+    assert.deepEqual(await path('size.item.parts').locator('option').allTextContents(),['1','2','3','4']);
+    await path('size.item.parts').selectOption('4');await edit('part.item.parts.3','Четвёртая подпись');
+    assert.match(await el('.ofx-unit-offer').innerText(),/Четвёртая подпись$/);
     assert.equal(await el('.ofx-unit-offer').count(),1);
     assert.equal(await el('.ofx-unit-offer').evaluate(n=>n.closest('.checkout-item').dataset.productId),itemIds[1]);
     assert.equal(await el('[data-fold=banner] summary').innerText(),'Баннер в блоке стоимости');
@@ -244,6 +266,20 @@ const engine=process.env.QA_ENGINE||'chromium';
       await click('.ofx-select[data-id='+selected+']');
     }
     assert(await apply.isDisabled());assert.equal(await total(),0);
+    await click('[data-pg=tab][value=order]');
+    for(const n of [1,2,3]){
+      editingBlock=n;await path('blockSize').selectOption('4');
+    }
+    const recommendation=el('[data-action=add-recommendation]').first();
+    await recommendation.click();
+    assert.deepEqual(await sizes(),[4,4,4]);
+    assert.match(await el('#purchase-toast').innerText(),/до 4 разных товаров/);
+    const stepper=blocks.first().locator('.stepper').first();
+    const units=Number(await stepper.locator('.quantity-value').innerText());
+    await stepper.locator('[data-action=increase]').click();
+    assert.equal(Number(await stepper.locator('.quantity-value').innerText()),units+1);
+    await path('blockSize').selectOption('3');await recommendation.click();
+    assert.deepEqual(await sizes(),[4,4,4]);
     await p.waitForLoadState('networkidle');assert.deepEqual(errors,[]);console.log('PASS: direct checkout, discounts, delivery, exclusive informers, payment methods, panels and preview');
   }finally{await b.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

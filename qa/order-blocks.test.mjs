@@ -7,23 +7,25 @@ import {q1Seller} from '../q1-card-data.mjs';
 
 function checkout(){
   const s=createCheckout(), blocks=setupOrderBlocks(s,{...sellers,sportPlite:q1Seller});
-  function buy(id){s.cart.push(id);s.quantities[id]=1;blocks.sync()}
+  function buy(id){const added=blocks.addProduct(id);blocks.sync();return added}
   return {s,blocks,buy};
 }
 
 test('Покупки из каталога ограничены тремя блоками и сохраняют скидки продавцов',()=>{
   const {s,blocks,buy}=checkout();
   for(const id of Object.keys(catalog)){
-    buy(id);
-    assert(groupsOf(s).every(g=>blockNumbers.includes(g)));
-    assert.equal(s.items[id].seller,catalog[id].seller);
+    const before=s.cart.length;
+    assert.equal(buy(id),before<12);
+    assert(blockNumbers.every(g=>blocks.itemsIn(g).length<=4));
+    if(before<12)assert.equal(s.items[id].seller,catalog[id].seller);
+    else assert(!s.cart.includes(id));
   }
   assert.deepEqual(groupsOf(s),blockNumbers);
   for(const n of blockNumbers)blocks.setEnabled(n,false);
   assert.equal(s.cart.length,0);
   for(const n of [3,1,2])blocks.setEnabled(n,true);
   blocks.sync();
-  assert.equal(s.cart.length,Object.keys(catalog).length);
+  assert.equal(s.cart.length,12);
   assert.equal(new Set(s.cart).size,s.cart.length);
 });
 
@@ -40,7 +42,9 @@ test('Одна рекомендация из выключенного блока
 
 test('При максимальном составе блока можно включить и два других блока',()=>{
   const {blocks,buy}=checkout();buy('puma');
-  blocks.resize(1,blocks.capacity(1));
+  assert.equal(blocks.capacity(1),4);
+  blocks.resize(1,5);assert.equal(blocks.itemsIn(1).length,1);
+  blocks.resize(1,4);assert.equal(blocks.itemsIn(1).length,4);
   blocks.setEnabled(3,true);blocks.setEnabled(2,true);
   assert.equal(blocks.itemsIn(3).length,1);assert.equal(blocks.itemsIn(2).length,1);
 });

@@ -17,11 +17,19 @@ export const presetIds=Object.keys(titles).map(Number);
 export const notes = {0:'Один товар и одна доставка.',1:'Скидка на товар, кошелёк и списание бонусов.',2:'Меняйте количество и следите за скидкой продавца.',3:'Несколько позиций объединены в одну отправку.',5:'У каждого продавца своя доставка.',8:'Отключайте скидки по очереди и проверяйте итог.',10:'В стоимость входят только отмеченные позиции.',12:'Измените цену выбранной позиции и проследите за итогом.',13:'Десять товаров в одном заказе.',14:'Две отправки с разными бейджами, промо товара и баннер кошелька.'};
 export const headerTrusts=['Платеж в безопасности','15 мин на проверку'];
 export const deliveryTrusts=['без проверки и отказа','15 мин на проверку'];
-export const chipLabels=['Постоплата','С примеркой'];
+export const conditionIcons = {
+  'Постоплата':'788cc.svg',
+  'С примеркой':'ab92a.svg',
+  'Без примерки':'7056f.svg',
+  'Без проверки':'f7576.svg',
+  '15 минут на проверку':'a6147.svg'
+};
+export const chipLabels=Object.keys(conditionIcons);
+export const maxOfferParts=4;
 export const offerParts=['190 ₽ за шт','При покупке от 5 штук -10%'];
 export const basicItem = id => ({
   seller:catalog[id].seller, group:1, price:catalog[id].price, sale:0,
-  title:catalog[id].title, photo:id, offer:false, parts:[...offerParts],
+  title:catalog[id].title, photo:id, offer:false, parts:[offerParts[0]],
   stepper:true, guarantee:false, guaranteeOn:false
 });
 export const informerTypes = {
@@ -34,7 +42,7 @@ export const informerTypes = {
 export const basicShipment = () => ({
   address:'Мирской переулок, 10', carrier:'Яндекс', delivery:100, timing:'',
   informer:'none', badge:'none', badgeText:'есть цена дешевле', badgeColor:'#c2c1be', trusts:[deliveryTrusts[0]],
-  chips:true, labels:[chipLabels[0]], more:false, moreCount:3, discount:0
+  chips:true, labels:chipLabels.slice(0,2), more:true, moreCount:3, discount:0
 });
 export const flags = () => ({
   trusts:[...headerTrusts], banner:false,bannerTitle:'Возможна предоплата',

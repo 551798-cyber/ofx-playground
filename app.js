@@ -1,12 +1,12 @@
-import { setupOrderBlocks } from './order-blocks.mjs?v=block-switches-1';
+import { setupOrderBlocks } from './order-blocks.mjs?v=condition-options-1';
 import { deliveryLine } from './delivery-line.mjs';
-import { makeCheckout } from './checkout-view.mjs?v=order-blocks-1';
-import { createCheckout, catalog, itemOf, shipOf, selectedIds, materialize, priceOrder, installmentPayments, methods } from './scenarios.mjs?v=order-blocks-1';
-import { setupWorkbench } from './workbench.mjs?v=block-switches-1';
+import { makeCheckout } from './checkout-view.mjs?v=condition-options-1';
+import { createCheckout, catalog, itemOf, shipOf, selectedIds, materialize, priceOrder, installmentPayments, methods } from './scenarios.mjs?v=condition-options-1';
+import { setupWorkbench } from './workbench.mjs?v=condition-options-1';
 import { normalizePromoCode } from './promo.mjs?v=summary-promo-1';
 import { sellers as originalSellers, productRecommendations, demoPricing } from './content.js?v=recommendations-1';
 import { q1Product, q1Seller } from './q1-card-data.mjs?v=1';
-import { q1Card, setupQ1Card } from './q1-card.mjs?v=delivery-actions-1';
+import { q1Card, setupQ1Card } from './q1-card.mjs?v=condition-options-1';
 import { checkoutCatalogSeller } from './checkout-catalog.mjs?v=1';
 import { bundlePage, bundleProgress, prepareBundleCatalog } from './bundle.mjs?v=catalog-1';
 import { listingBody } from './listing.js?v=delivery-actions-1';
@@ -59,10 +59,8 @@ const quantity = id => state.quantities[id] || 0;
 const cartCount = () => state.cart.reduce((sum, id) => sum + quantity(id), 0);
 const selectedCart = () => selectedIds(state);
 Object.assign(state,createCheckout(),{screen:requestedProduct?'product':'checkout'});
-if(!requestedProduct){
-  state.cart.push(q1Product.id);
-  state.quantities[q1Product.id]=1;
-}
+const blocks = setupOrderBlocks(state,sellers);
+if(!requestedProduct)blocks.addProduct(q1Product.id);
 materialize(state,products);
 const bundleCount = () => selectedCart().filter(id => products[id].seller === state.bundleSeller).reduce((sum,id) => sum + quantity(id),0);
 
@@ -181,6 +179,12 @@ function showPurchaseToast(message = 'Товар добавлен к покуп�
   toastTimer = setTimeout(hidePurchaseToast, 3000);
 }
 
+function includeProduct(id) {
+  if (blocks.addProduct(id)) return true;
+  showPurchaseToast('В блоке может быть до 4 разных товаров. Освободите место для нового.');
+  return false;
+}
+
 function changeCheckoutQuantity(id, delta, trigger) {
   const hadDiscount = totals().discount + totals().bundleDiscount > 0;
   const previous = quantity(id);
@@ -192,8 +196,8 @@ function changeCheckoutQuantity(id, delta, trigger) {
   const controlIndex = trigger.closest('.rec-control')?.dataset.recommendation;
   const oldScroll = main.scrollTop;
   const visibleOffset = recommendations.offsetTop - oldScroll;
+  if (next && !includeProduct(id)) return;
   state.quantities[id] = next;
-  if (next && !state.cart.includes(id)) state.cart.push(id);
   if (!next) {
     state.cart = state.cart.filter(itemId => itemId !== id);
     delete state.checkoutSelections[id];
@@ -214,7 +218,6 @@ function changeCheckoutQuantity(id, delta, trigger) {
   }
 }
 
-const blocks = setupOrderBlocks(state,sellers);
 function syncOrder() {
   blocks.sync();
   materialize(state,products);
@@ -240,8 +243,8 @@ function changeBundleQuantity(id, delta, trigger) {
   const previous = quantity(id);
   const next = Math.min(999,Math.max(0, previous + delta));
   if (next === previous) return;
+  if (next && !includeProduct(id)) return;
   state.quantities[id] = next;
-  if (next && !state.cart.includes(id)) state.cart.push(id);
   if (!next) {
     state.cart = state.cart.filter(itemId => itemId !== id);
     delete state.checkoutSelections[id];
@@ -283,9 +286,10 @@ function goBack() {
 
 function add(id) {
   const hadDiscount = totals().discount + totals().bundleDiscount > 0;
-  if (!state.cart.includes(id)) { state.cart.push(id); state.quantities[id] = 1; }
+  if (!includeProduct(id)) return false;
   state.checkoutSelections[id] = true;
   if (!hadDiscount && totals().discount + totals().bundleDiscount > 0) state.discountsExpanded = true;
+  return true;
 }
 
 const deliveryFlow = setupDelivery({ app, state, render, image, icon, statusBar, money, escape, orderSummary(sellerId) {
@@ -391,7 +395,7 @@ function handleAction(event) {
     if(!state.stack.length && state.screen==='checkout')navigate('product',q1Product.id);else goBack();
   } else if (action === 'product' && !products[id].checkoutOnly) navigate('product', id);
   else if (action === 'checkout') navigate('checkout');
-  else if (action === 'buy') { add(id); navigate('checkout'); }
+  else if (action === 'buy') { if(add(id)) navigate('checkout'); }
   else if (action === 'toggle-discounts') {
     state.discountsExpanded = !state.discountsExpanded;
     refreshCheckoutTotals(action);
@@ -490,7 +494,7 @@ async function start() {
   document.querySelector('#retry').hidden = true;
   message.textContent = 'Загружаем прототип…';
   try {
-    const response = await fetch('./assets.json?v=informer-choice-1', { signal: AbortSignal.timeout(15000) });
+    const response = await fetch('./assets.json?v=condition-options-1', { signal: AbortSignal.timeout(15000) });
     if (!response.ok) throw new Error('Asset manifest unavailable');
     const manifest = await response.json();
     const urls = [...new Set(manifest.assets.filter(a => a.kind === 'image' && a.used && (a.path.startsWith('assets/figma/') || !a.path.includes('/',7))).map(a => a.path))];

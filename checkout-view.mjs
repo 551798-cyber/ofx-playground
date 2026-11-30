@@ -1,6 +1,6 @@
 import { deliveryLine } from './delivery-line.mjs';
 import { pickupLogo } from './pickup-points.mjs';
-import { itemOf, shipOf, groupsOf, selectedIds, methods, informerTypes, installmentPayments } from './scenarios.mjs?v=order-blocks-1';
+import { itemOf, shipOf, groupsOf, selectedIds, methods, conditionIcons, informerTypes, installmentPayments } from './scenarios.mjs?v=condition-options-1';
 import { checkoutRecommendations } from './content.js';
 
 function makeCheckout({s,products,money,escape:e,image,productPhoto,productPreview,quantityStepper,checkoutRec,header,paymentIcon,paymentMethods,countLabel,totals}){
@@ -20,7 +20,11 @@ function makeCheckout({s,products,money,escape:e,image,productPhoto,productPrevi
     const d=shipOf(s,g),ids=s.cart.filter(id=>itemOf(s,id).group===g),mode=s.deliveryModes[g]||'pickup';
     const carrier=mode==='pickup'?d.carrier:methods[mode], title=e(carrier);
     const logo=mode==='pickup'&&pickupLogo(d);
-    const badges=d.labels.map((label,i)=>(i<2?fig(['788cc.svg','ab92a.svg'][i]):'')+e(label));
+    const badges=d.labels.map(label=>{
+      const icon=conditionIcons[label];
+      const graphic=icon?fig(icon):'';
+      return (icon==='a6147.svg'?`<span class="condition-eye">${graphic}</span>`:graphic)+e(label);
+    });
     if(d.more)badges.push('Ещё '+d.moreCount+' '+fig('d1c46.svg'));
     const details=deliveryLine(money,Math.max(0,d.delivery-d.discount),d.timing,d.address||'Выберите адрес');
     const type=informerTypes[d.informer];

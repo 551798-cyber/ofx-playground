@@ -2,6 +2,27 @@
   "version": 1,
   "assets": [
     {
+      "id": "ofx-a6147",
+      "path": "assets/figma/a6147.svg",
+      "kind": "image",
+      "used": true,
+      "source": "423:83423"
+    },
+    {
+      "id": "ofx-f7576",
+      "path": "assets/figma/f7576.svg",
+      "kind": "image",
+      "used": true,
+      "source": "423:83413"
+    },
+    {
+      "id": "ofx-7056f",
+      "path": "assets/figma/7056f.svg",
+      "kind": "image",
+      "used": true,
+      "source": "423:83383"
+    },
+    {
       "id": "ofx-informer-fast",
       "path": "assets/figma/informer-fast.svg",
       "kind": "image",

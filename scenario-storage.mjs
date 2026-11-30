@@ -1,4 +1,4 @@
-import { catalog, basicItem, basicShipment, flags, createPreset, methods, alignSellerGroups, presetIds } from './scenarios.mjs?v=promo-controls-3';
+import { catalog, basicItem, basicShipment, flags, createPreset, methods, maxOfferParts, alignSellerGroups, presetIds } from './scenarios.mjs?v=condition-options-1';
 import { paymentMethods } from './payment.mjs';
 import { sellers } from './content.js';
 const has=(o,k)=>Object.hasOwn(o,k);
@@ -35,7 +35,7 @@ export function restore(data) {
     const it=s.items[id]=fields(basicItem(id),line);
     it.title=it.title.trim()||catalog[id].title;
     it.photo=has(catalog,it.photo)?it.photo:id;
-    it.parts=parts(line.parts,it.parts,12);
+    it.parts=parts(line.parts,it.parts,maxOfferParts);
     it.group=Math.floor(num(it.group,100,1));it.seller=choose(it.seller,sellerIds,catalog[id].seller);it.sale=Math.min(it.sale,it.price);
     const raw=data.shipments?.[it.group]||{},d=s.shipping[it.group]=fields(basicShipment(),raw);
     d.badge=choose(d.badge,['none','restriction','lower'],'none');

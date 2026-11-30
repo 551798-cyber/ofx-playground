@@ -117,10 +117,10 @@ export function setupQ1Card({app,state,p,image,money,escape,add,navigate,showToa
     if(action==='prev-photo'||action==='next-photo')return photo(photoIndex+(action==='next-photo'?1:-1));
     if(action==='report'){close();showToast('Причина выбрана. Жалоба не отправлялась');return;}
     if(action==='add-cart'){
-      add(p.id);close();const count=state.cart.reduce((sum,id)=>sum+(state.quantities[id]||0),0),badge=app.querySelector('.q1-cart-count');badge.hidden=false;badge.textContent=count;badge.parentElement.setAttribute('aria-label',`Корзина, ${count} товаров`);showToast('Товар добавлен в корзину');return;
+      if(!add(p.id))return;close();const count=state.cart.reduce((sum,id)=>sum+(state.quantities[id]||0),0),badge=app.querySelector('.q1-cart-count');badge.hidden=false;badge.textContent=count;badge.parentElement.setAttribute('aria-label',`Корзина, ${count} товаров`);showToast('Товар добавлен в корзину');return;
     }
     close({restore:action==='close'});
-    if(action==='buy'){add(p.id);navigate('checkout');}
+    if(action==='buy' && add(p.id))navigate('checkout');
     if(action==='checkout')navigate('checkout');
     if(action==='chat')app.querySelector('.q1-footer [data-action=chat]').click();
   });

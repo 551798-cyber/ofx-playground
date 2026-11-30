@@ -1,6 +1,6 @@
-import {blockNumbers} from './order-blocks.mjs?v=block-switches-1';
+import {blockNumbers} from './order-blocks.mjs?v=condition-options-1';
 import { pickupPoints, pickupFor } from './pickup-points.mjs';
-import { catalog, basicItem, itemOf, shipOf, groupsOf, methods, headerTrusts, deliveryTrusts, chipLabels, offerParts, informerTypes } from './scenarios.mjs?v=order-blocks-1';
+import { catalog, basicItem, itemOf, shipOf, groupsOf, methods, headerTrusts, deliveryTrusts, chipLabels, offerParts, maxOfferParts, informerTypes } from './scenarios.mjs?v=condition-options-1';
 
 function setupWorkbench({s,blocks,paymentMethods,escape,render,totals,changeMethod,closeLayers}){
   const $=x=>document.querySelector(x);
@@ -24,6 +24,12 @@ function setupWorkbench({s,blocks,paymentMethods,escape,render,totals,changeMeth
   function partsEditor(title,path,values,max=12){
     const counts=options(Array.from({length:max},(_,i)=>i+1));
     return select('Количество','size.'+path,counts,values.length)+values.map((value,i)=>input(`${title} ${i+1}`,`part.${path}.${i}`,value,'text')).join('');
+  }
+  function conditionsEditor(labels){
+    return select('Количество','size.ship.labels',counts(2),labels.length)+labels.map((label,i)=>{
+      const available=chipLabels.filter(value=>value===label||!labels.includes(value));
+      return select('Условие '+(i+1),'part.ship.labels.'+i,options(available),label);
+    }).join('');
   }
   const openSections=new Set(['header']);
   const fold=(key,title,html,g='')=>`<details class="pg-fold" data-fold="${key}" ${openSections.has(key+g)?'open':''}><summary>${title}</summary><div>${html}</div></details>`;
@@ -61,10 +67,10 @@ function setupWorkbench({s,blocks,paymentMethods,escape,render,totals,changeMeth
     if(s.cart.length){
       const variants={none:'Без информера',...Object.fromEntries(Object.entries(informerTypes).map(([id,type])=>[id,type.label]))};
       shipping=fold('shipping','Промо доставки',select('Информер','ship.informer',variants,sh.informer)+
-        '<h4>Условия получения</h4>'+partsEditor('Условие','ship.labels',sh.labels,2)+
+        '<h4>Условия получения</h4>'+conditionsEditor(sh.labels)+
         toggle('Показывать «Ещё»','ship.more',sh.more)+(sh.more?input('Количество в «Ещё»','ship.moreCount',sh.moreCount):''));
       goods=fold('goods','Промо товара',productChoice()+toggle('Подпись под названием','item.offer',it.offer)+
-        (it.offer?partsEditor('Фрагмент','item.parts',it.parts):'')+
+        (it.offer?partsEditor('Фрагмент','item.parts',it.parts,maxOfferParts):'')+
         toggle('Счётчик количества','item.stepper',it.stepper)+toggle('Блок «Авито Гарантия»','item.guarantee',it.guarantee)+(it.guarantee?'<p class="pg-hint">Переключатель в карточке показывает состояние гарантии. Её стоимость пока не входит в итог.</p>':''));
     }
     return (s.cart.length?shipmentChoice():'')+fold('header','Трасты над заказом','<p class="pg-hint">Всегда на экране · 1–2 сообщения</p>'+partsEditor('Сообщение','flags.trusts',s.flags.trusts,2))+
@@ -137,9 +143,13 @@ function setupWorkbench({s,blocks,paymentMethods,escape,render,totals,changeMeth
       const samples=field==='labels'?chipLabels:field==='parts'?offerParts:owner==='flags'?headerTrusts:deliveryTrusts;
       if(scope==='size'){
         const size=Number(v);
-        while(values.length<size)values.push(samples[values.length] || (field==='labels'?'Условие ':'Фрагмент ')+(values.length+1));
+        if(!Number.isInteger(size)||size<1||size>(field==='parts'?maxOfferParts:2))return;
+        while(values.length<size)values.push(field==='labels'?chipLabels.find(label=>!values.includes(label)):samples[values.length]||'Фрагмент '+(values.length+1));
         values.length=size;
-      }else values[Number(position)]=v.trim()||values[Number(position)];
+      }else {
+        if(field==='labels' && (!chipLabels.includes(v)||values.some((label,i)=>i!==Number(position)&&label===v)))return;
+        values[Number(position)]=v.trim()||values[Number(position)];
+      }
       record[field]=values;
     }else if(scope==='quantity')s.quantities[target]=Math.max(1,Math.min(999,Math.floor(v)));
     else if(scope==='sellerBundle'){const seller=itemOf(s,target).seller;s.bundleSellers=s.bundleSellers.filter(id=>id!==seller);if(v)s.bundleSellers.push(seller)}
