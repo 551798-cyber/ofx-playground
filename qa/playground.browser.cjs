@@ -12,13 +12,16 @@ const engine=process.env.QA_ENGINE||'chromium';
     const p=await b.newPage({viewport:{width:1440,height:1154}});
     const errors=[];
     p.on('pageerror',e=>errors.push(e.message));p.on('response',r=>{if(r.status()>=400)errors.push(r.status()+' '+r.url())});
-    const el=s=>p.locator(s), click=s=>el(s).first().click(), path=k=>el(`[data-path="${k}"]`);
+    const el=s=>p.locator(s), click=s=>el(s).first().click();
+    let editingBlock=1;
+    const path=k=>el(`:is([data-block="${editingBlock}"], .pg-module:not(:has([data-block]))) [data-path="${k}"]`);
+    const switchFor=n=>el(`[data-block="${n}"] [role=switch]`);
     const ready=()=>el('#app[data-screen=checkout]').waitFor({timeout:45000});
     const total=async()=>Number(await el('[data-total]').getAttribute('data-total'));
     await p.goto(url);await ready();
     await p.screenshot({path:output+'/desktop.png'});await el('#viewport').screenshot({path:output+'/reference-a.png'});
     async function fold(key){
-      const d=el('[data-fold="'+key+'"]');
+      const d=el((key==='order-ship'||key==='order-items'?`[data-block="${editingBlock}"] `:'')+'[data-fold="'+key+'"]');
       if(!await d.evaluate(n=>n.open))await d.locator('summary').click();
     }
     async function edit(key,value){await path(key).fill(value);await path(key).press('Enter');await path(key).press('Tab')}
@@ -164,7 +167,7 @@ const engine=process.env.QA_ENGINE||'chromium';
       assert.deepEqual(await el('.payment-logo > span').evaluate(n=>[n.offsetWidth,n.offsetHeight]),[114,51]);
       assert.equal(await el('.ofx-wallet').count(),Number(id==='wallet'));
     }
-    await click('[data-pg=tab][value=order]');await edit('item.title','Моя пара');assert.match(await el('.checkout-item').first().innerText(),/Моя пара/);
+    await click('[data-pg=tab][value=order]');await fold('order-items');await edit('item.title','Моя пара');assert.match(await el('.checkout-item').first().innerText(),/Моя пара/);
     const finalTotal=await total();
     await click('[data-pg=mode][value=preview]');assert(await el('#config').isHidden());assert(await el('#scenario').isHidden());
     await more('puma').click();await p.keyboard.press('Escape');assert(await el('#info-layer').isHidden());
@@ -177,12 +180,19 @@ const engine=process.env.QA_ENGINE||'chromium';
       await click('[data-pg=mode][value=preview]');assert(await el('.checkout-scroll').isVisible());await click('.pg-exit');
     }
     await p.goto(url);await ready();
-    await path('itemCount').selectOption('6');await path('blockCount').selectOption('3');
+    assert.equal(await el('[data-path=itemCount],[data-path=blockCount],[data-path=group]').count(),0);
+    assert.equal(await el('.pg-block-switch').count(),3);
+    assert(await switchFor(1).isChecked());assert(!await switchFor(2).isChecked());assert(!await switchFor(3).isChecked());
+    assert(await el('#block-settings-2').isHidden());
+    await path('blockSize').selectOption('2');
+    for(const n of [3,2]){
+      await switchFor(n).check();editingBlock=n;await path('blockSize').selectOption('2');
+    }
     const blocks=el('.seller-group');
     const sizes=()=>blocks.evaluateAll(nodes=>nodes.map(n=>n.querySelectorAll('.checkout-item').length));
     assert.deepEqual(await sizes(),[2,2,2]);
-    const middle=await path('group').locator('option').nth(1).getAttribute('value');
-    await path('group').selectOption(middle);await path('blockSize').selectOption('3');
+    const middle='2';
+    await path('blockSize').selectOption('3');
     assert.deepEqual(await sizes(),[2,3,2]);
     await path('blockSize').selectOption('2');await fold('order-ship');
     await edit('ship.address','Большая улица, 5');
@@ -202,6 +212,18 @@ const engine=process.env.QA_ENGINE||'chromium';
     assert.equal(await el('.ofx-unit-offer').count(),1);
     assert.equal(await el('.ofx-unit-offer').evaluate(n=>n.closest('.checkout-item').dataset.productId),itemIds[1]);
     assert.equal(await el('[data-fold=banner] summary').innerText(),'Баннер в блоке стоимости');
+    const allOn=await total();
+    await click('[data-pg=tab][value=order]');await switchFor(2).uncheck();
+    assert.deepEqual(await sizes(),[2,2]);assert(await total()<allOn);assert(await el('#block-settings-2').isHidden());
+    assert.deepEqual(await blocks.evaluateAll(nodes=>nodes.map(n=>n.dataset.seller)),['1','3']);
+    await click('[data-pg=tab][value=promo]');
+    assert.deepEqual(await path('group').locator('option').allTextContents(),['Блок 1','Блок 3']);
+    await click('[data-pg=tab][value=order]');await switchFor(1).uncheck();await switchFor(3).uncheck();
+    assert.equal(await total(),0);assert.equal(await blocks.count(),0);
+    for(const n of [3,1,2])await switchFor(n).check();
+    assert.deepEqual(await sizes(),[2,2,2]);assert.equal(await total(),allOn);
+    assert.match(await blocks.nth(1).innerText(),/Большая улица, 5/);
+    assert.equal(await el('.ofx-unit-offer').evaluate(n=>n.closest('.checkout-item').dataset.productId),itemIds[1]);
     const installmentSwitch=el('.ofx-installment-switch'),apply=el('.pay-button');
     async function checkSchedule(expected){
       assert.equal(await total(),0);assert(await apply.isEnabled());

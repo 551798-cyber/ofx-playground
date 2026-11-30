@@ -1,7 +1,8 @@
+import { setupOrderBlocks } from './order-blocks.mjs?v=block-switches-1';
 import { deliveryLine } from './delivery-line.mjs';
 import { makeCheckout } from './checkout-view.mjs?v=order-blocks-1';
-import { createCheckout, catalog, basicItem, basicShipment, itemOf, shipOf, selectedIds, materialize, priceOrder, installmentPayments, methods } from './scenarios.mjs?v=order-blocks-1';
-import { setupWorkbench } from './workbench.mjs?v=order-blocks-1';
+import { createCheckout, catalog, itemOf, shipOf, selectedIds, materialize, priceOrder, installmentPayments, methods } from './scenarios.mjs?v=order-blocks-1';
+import { setupWorkbench } from './workbench.mjs?v=block-switches-1';
 import { normalizePromoCode } from './promo.mjs?v=summary-promo-1';
 import { sellers as originalSellers, productRecommendations, demoPricing } from './content.js?v=recommendations-1';
 import { q1Product, q1Seller } from './q1-card-data.mjs?v=1';
@@ -213,19 +214,9 @@ function changeCheckoutQuantity(id, delta, trigger) {
   }
 }
 
+const blocks = setupOrderBlocks(state,sellers);
 function syncOrder() {
-  const shipments=new Map(Object.entries(state.shipping).map(([group,shipment])=>[shipment.seller,Number(group)]));
-  for(const id of state.cart){
-    const item=state.items[id]??=basicItem(id);
-    if(!shipments.has(item.seller)){
-      const group=Math.max(0,...shipments.values())+1;
-      const seller=sellers[item.seller];
-      state.shipping[group]={...basicShipment(),seller:item.seller,carrier:seller.carrier,
-        delivery:item.seller==='vladimir'?175:seller.delivery,address:seller.address||'',timing:seller.timing};
-      shipments.set(item.seller,group);
-    }
-    item.group=shipments.get(item.seller);
-  }
+  blocks.sync();
   materialize(state,products);
 }
 
@@ -568,6 +559,6 @@ dialog.addEventListener('click',ev=>{
   }
 });
 
-const workbench=setupWorkbench({s:state,paymentMethods,escape,render,totals,changeMethod,closeLayers});
+const workbench=setupWorkbench({s:state,blocks,paymentMethods,escape,render,totals,changeMethod,closeLayers});
 document.querySelector('#retry').addEventListener('click', start);
 start();

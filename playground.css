@@ -101,3 +101,9 @@ body[data-mode=preview] .pg-workspace{display:flex}body[data-mode=preview] .pg-s
 .item-actions-sheet [data-item-command=remove]{color:#d33240}
 .item-actions-sheet .info-sheet-body{flex:0 1 auto}
 .item-actions-sheet .ofx-home{flex:none}
+
+.pg-delivery-block{border-bottom:1px solid var(--pg-line);padding:4px 0}
+.pg-block-switch{min-height:42px}
+.pg-delivery-block [id^=block-settings]{padding-left:12px;border-left:2px solid var(--pg-wash);margin:0 0 10px 2px}
+#config .pg-delivery-block .pg-fold summary{padding:9px 0}
+.pg-module>.pg-delivery-block+.pg-fold{border-top:0}

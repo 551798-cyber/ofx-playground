@@ -1,10 +1,11 @@
-import {maxBlocks,maxItems,setBlockCount,setItemCount,setItemsInBlock} from './order-blocks.mjs';
+import {blockNumbers} from './order-blocks.mjs?v=block-switches-1';
 import { pickupPoints, pickupFor } from './pickup-points.mjs';
 import { catalog, basicItem, itemOf, shipOf, groupsOf, methods, headerTrusts, deliveryTrusts, chipLabels, offerParts, informerTypes } from './scenarios.mjs?v=order-blocks-1';
 
-function setupWorkbench({s,paymentMethods,escape,render,totals,changeMethod,closeLayers}){
+function setupWorkbench({s,blocks,paymentMethods,escape,render,totals,changeMethod,closeLayers}){
   const $=x=>document.querySelector(x);
-  let section='order', target='', group=1;
+  let section='order', group=1;
+  const selectedProducts=new Map();
   let mode=new URLSearchParams(location.search).get('mode')==='preview'?'preview':'playground';
   const opts=(obj,val)=>Object.entries(obj).map(([v,k])=>`<option value="${escape(v)}" ${String(v)===String(val)?'selected':''}>${escape(k)}</option>`).join('');
   const select=(label,path,obj,val)=>`<label class="pg-field"><span>${label}</span><select data-path="${path}">${opts(obj,val)}</select></label>`;
@@ -13,42 +14,49 @@ function setupWorkbench({s,paymentMethods,escape,render,totals,changeMethod,clos
   const btn=(a,l,attrs='')=>`<button type="button" data-pg="${a}" ${attrs}>${l}</button>`;
   const block=(h,html)=>`<section class="pg-block"><h3>${h}</h3>${html}</section>`;
   const options=arr=>Object.fromEntries(arr.map(x=>[x,x]));
-  const blockItems=()=>s.cart.filter(id=>itemOf(s,id).group===group);
-  const counts=(max)=>options(Array.from({length:max},(_,i)=>i+1));
-  const productChoice=(field='target')=>select('Товар',field,Object.fromEntries(blockItems().map((k,i)=>[k,`${i+1}. ${itemOf(s,k).title}`])),target);
-  const shipmentChoice=()=>select('Настроить блок','group',Object.fromEntries(groupsOf(s).map((g,i)=>[g,`Блок ${i+1}`])),group);
-  function composition(){
-    return select('Товаров в заказе','itemCount',s.cart.length?counts(maxItems):{0:'0',...counts(maxItems)},s.cart.length)+
-      select('Блоков доставки','blockCount',s.cart.length?counts(maxBlocks):{0:'0',...counts(maxBlocks)},groupsOf(s).length)+
-      (s.cart.length?shipmentChoice()+select('Товаров в этом блоке','blockSize',counts(maxItems-s.cart.length+blockItems().length),blockItems().length):'');
+  const counts=max=>options(Array.from({length:max},(_,i)=>i+1));
+  function productFor(g){
+    const ids=blocks.itemsIn(g),selected=selectedProducts.get(g);
+    return ids.includes(selected)?selected:ids[0];
   }
+  const productChoice=(field='target',g=group)=>select('Товар',field,Object.fromEntries(blocks.itemsIn(g).map((k,i)=>[k,`${i+1}. ${itemOf(s,k).title}`])),productFor(g));
+  const shipmentChoice=()=>select('Настроить блок','group',Object.fromEntries(groupsOf(s).map(g=>[g,`Блок ${g}`])),group);
   function partsEditor(title,path,values,max=12){
     const counts=options(Array.from({length:max},(_,i)=>i+1));
     return select('Количество','size.'+path,counts,values.length)+values.map((value,i)=>input(`${title} ${i+1}`,`part.${path}.${i}`,value,'text')).join('');
   }
-  const openSections=new Set(['header','order-items']);
-  const fold=(key,title,html)=>`<details class="pg-fold" data-fold="${key}" ${openSections.has(key)?'open':''}><summary>${title}</summary><div>${html}</div></details>`;
-  function orderItems(){
+  const openSections=new Set(['header']);
+  const fold=(key,title,html,g='')=>`<details class="pg-fold" data-fold="${key}" ${openSections.has(key+g)?'open':''}><summary>${title}</summary><div>${html}</div></details>`;
+  function orderItems(g){
+    const target=productFor(g);
     if(!target)return '';
     const it=itemOf(s,target);
-    return productChoice()+input('Название','item.title',it.title,'text')+
+    return productChoice('target',g)+input('Название','item.title',it.title,'text')+
       select('Фотография','item.photo',Object.fromEntries(Object.entries(catalog).map(([k,p])=>[k,p.title])),it.photo)+
       input('Базовая цена, ₽','item.price',it.price)+input('Количество, шт.','quantity',s.quantities[target])+
       toggle('Включён в заказ','selected',s.checkoutSelections[target]!==false);
   }
-  function order(){
-    const sh=shipOf(s,group), mode=s.deliveryModes[group]||'pickup';
+  function delivery(g){
+    const sh=shipOf(s,g), mode=s.deliveryModes[g]||'pickup';
     const point=pickupFor(sh);
     const current=point?'':`<option disabled hidden selected value="">${escape(sh.carrier)}</option>`;
     const providers=Object.fromEntries(Object.entries(pickupPoints).map(([id,p])=>[id,p.carrier]));
     const pickup=mode==='pickup'?`<label class="pg-field"><span>Служба ПВЗ</span><select data-path="pickup">${current}${opts(providers,point?.id)}</select></label>`:'';
-    return composition()+(target?fold('order-items','Товары',orderItems()):'')+
-      (s.cart.length?fold('order-ship','Доставка',select('Способ получения','method',methods,mode)+pickup+
-        input('Адрес','ship.address',sh.address,'text')+input('Срок получения','ship.timing',sh.timing,'text')+input('Тариф, ₽','ship.delivery',sh.delivery)):'')+
+    return select('Способ получения','method',methods,mode)+pickup+
+      input('Адрес','ship.address',sh.address,'text')+input('Срок получения','ship.timing',sh.timing,'text')+input('Тариф, ₽','ship.delivery',sh.delivery);
+  }
+  function orderBlock(g){
+    const count=blocks.itemsIn(g).length;
+    const controls=count?select('Товаров в блоке','blockSize',counts(blocks.capacity(g)),count)+
+      fold('order-items','Товары',orderItems(g),g)+fold('order-ship','Доставка',delivery(g),g):'';
+    return `<section class="pg-delivery-block" data-block="${g}"><label class="pg-check pg-block-switch"><strong>Блок ${g}</strong><input type="checkbox" role="switch" data-path="enabled" aria-controls="block-settings-${g}" ${count?'checked':''}></label><div id="block-settings-${g}" ${count?'':'hidden'}>${controls}</div></section>`;
+  }
+  function order(){
+    return blockNumbers.map(orderBlock).join('')+
       fold('order-pay','Оплата',select('Способ оплаты','paymentMethod',Object.fromEntries(paymentMethods.map(x=>[x.id,x.title])),s.paymentMethod));
   }
   function promo(){
-    const sh=shipOf(s,group),it=target&&itemOf(s,target);
+    const target=productFor(group),sh=shipOf(s,group),it=target&&itemOf(s,target);
     let shipping='',goods='';
     if(s.cart.length){
       const variants={none:'Без информера',...Object.fromEntries(Object.entries(informerTypes).map(([id,type])=>[id,type.label]))};
@@ -70,12 +78,15 @@ function setupWorkbench({s,paymentMethods,escape,render,totals,changeMethod,clos
     toggle('Бонусы','flags.bonuses',s.flags.bonuses)+(s.flags.bonuses?toggle('По правилам каталога','flags.catalogBonuses',s.flags.catalogBonuses)+(s.flags.catalogBonuses?'':input('Баланс, Б','flags.balance',s.flags.balance)+input('Можно списать, Б','flags.bonusLimit',s.flags.bonusLimit))+toggle('Списать бонусы','bonusEnabled',s.bonusEnabled):'')+
     toggle('Рассрочка','flags.installments',s.flags.installments)+(s.flags.installments?toggle('Включить рассрочку','flags.installmentOn',s.flags.installmentOn):'');}
   function renderLeft(){
+    const scroll=$('#config .pg-module')?.scrollTop||0;
     for(const d of $('#config').querySelectorAll('[data-fold]')){
-      if(d.open)openSections.add(d.dataset.fold);else openSections.delete(d.dataset.fold);
+      const key=d.dataset.fold+(d.closest('[data-block]')?.dataset.block||'');
+      if(d.open)openSections.add(key);else openSections.delete(key);
     }
     $('#config').innerHTML=
     `<nav class="pg-tabs pg-config-tabs" aria-label="Настройки экрана">${[['order','Чекаут'],['promo','Промо']].map(([k,l])=>btn('tab',l,`value="${k}" aria-pressed="${section===k}"`)).join('')}</nav>`+
     `<div class="pg-module">${section==='promo'?promo():order()}</div>`;
+    $('#config .pg-module').scrollTop=scroll;
   }
   function renderRight(){
     const t=totals(),gs=groupsOf(s);
@@ -98,7 +109,6 @@ function setupWorkbench({s,paymentMethods,escape,render,totals,changeMethod,clos
   }
   function draw(){
     if(!groupsOf(s).includes(group))group=groupsOf(s)[0]||1;
-    if(!blockItems().includes(target))target=blockItems()[0]||'';
     renderLeft();renderRight();document.body.dataset.mode=mode;
     document.querySelectorAll('[data-pg=mode]').forEach(b=>b.setAttribute('aria-pressed',b.value===mode));
   }
@@ -107,10 +117,17 @@ function setupWorkbench({s,paymentMethods,escape,render,totals,changeMethod,clos
     const el=e.target,path=el.dataset.path;if(!path)return;
     const [scope,key]=path.split('.');
     const v=el.type==='checkbox'?el.checked:el.type==='number'?Math.max(0,Math.min(10000000,Number(el.value)||0)):el.value;
-    if(scope==='itemCount'){if(+v)setItemCount(s,+v);return refresh()}
-    if(scope==='blockCount'){if(+v)setBlockCount(s,+v);return refresh()}
-    if(scope==='blockSize'){setItemsInBlock(s,group,+v);return refresh()}
-    if(scope==='target'||scope==='discountTarget'){target=v;group=itemOf(s,v).group;return draw()}
+    const owner=el.closest('[data-block]');
+    const editedGroup=Number(owner?.dataset.block);
+    if(owner)group=editedGroup;
+    const target=productFor(group);
+    function refocus(){
+      const container=owner?document.querySelector(`[data-block="${editedGroup}"]`):$('#config');
+      container?.querySelector(`[data-path="${path}"]`)?.focus({preventScroll:true});
+    }
+    if(scope==='enabled'){blocks.setEnabled(group,v);refresh();refocus();return}
+    if(scope==='blockSize'){blocks.resize(group,+v);refresh();refocus();return}
+    if(scope==='target'||scope==='discountTarget'){selectedProducts.set(group,v);draw();refocus();return}
     if(scope==='group'){group=+v;return draw()}
     if(scope==='size'||scope==='part'){
       const [,owner,field,position]=path.split('.');
@@ -141,7 +158,7 @@ function setupWorkbench({s,paymentMethods,escape,render,totals,changeMethod,clos
     }else if(scope==='flags'){s.flags[key]=typeof v==='string'?(v.trim()||s.flags[key]):v;if(key==='installments'&&!v)s.flags.installmentOn=false}
     else if(['paymentMethod','promoCode','bonusEnabled'].includes(scope))s[scope]=scope==='promoCode'?String(v).trim().toUpperCase().slice(0,32):v;
     refresh();
-    document.querySelector('[data-path="'+path+'"]')?.focus({preventScroll:true});
+    refocus();
   });
   document.addEventListener('click',e=>{
     const b=e.target.closest('[data-pg]');if(!b)return;

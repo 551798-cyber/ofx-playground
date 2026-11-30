@@ -1,82 +1,123 @@
-import { catalog, sequence, basicItem } from './scenarios.mjs?v=order-blocks-1';
+import { basicItem, basicShipment, catalog, sequence } from './scenarios.mjs?v=order-blocks-1';
 
-const inventory=[...new Set([...sequence,...Object.keys(catalog)])];
-const sellers=[...new Set(inventory.map(id=>catalog[id].seller))];
-export const maxItems=inventory.length;
-export const maxBlocks=sellers.length;
+export const blockNumbers = [1, 2, 3];
+const inventory = [...new Set([...sequence, ...Object.keys(catalog)])];
 
-function blocksIn(s){
-  const blocks=new Map();
-  for(const id of s.cart){
-    const seller=s.items[id].seller;
-    if(!blocks.has(seller))blocks.set(seller,{seller,ids:[]});
-    blocks.get(seller).ids.push(id);
+export function setupOrderBlocks(s, sellers) {
+  // A disabled block keeps its lines outside the live cart and pricing inputs.
+  const paused = new Map();
+  const itemsIn = group => s.cart.filter(id => s.items[id]?.group === group);
+
+  function availableItems() {
+    const reserved = new Set(s.cart);
+    for (const lines of paused.values()) for (const line of lines) reserved.add(line.id);
+    return inventory.filter(id => !reserved.has(id));
   }
-  return [...blocks.values()];
-}
 
-function addItem(s,block){
-  const available=inventory.filter(id=>!s.cart.includes(id));
-  const id=available.find(id=>catalog[id].seller===block.seller)??available[0];
-  s.items[id]=basicItem(id);
-  s.items[id].seller=block.seller;
-  s.quantities[id]=1;
-  s.checkoutSelections[id]=true;
-  s.cart.push(id);
-  block.ids.push(id);
-}
-function removeLast(s,block){
-  const id=block.ids.pop();
-  s.cart=s.cart.filter(key=>key!==id);
-  delete s.items[id];
-  delete s.quantities[id];
-  delete s.checkoutSelections[id];
-}
-function commitBlocks(s,blocks){
-  s.cart=blocks.flatMap(block=>block.ids);
-  for(const block of blocks)for(const id of block.ids)s.items[id].seller=block.seller;
-}
-const largest=blocks=>blocks.reduce((a,b)=>a.ids.length>b.ids.length?a:b);
-const smallest=blocks=>blocks.reduce((a,b)=>a.ids.length<=b.ids.length?a:b);
-const emptyBlock=blocks=>({seller:sellers.find(seller=>!blocks.some(b=>b.seller===seller)),ids:[]});
+  function capacity(group) {
+    const emptyOthers = blockNumbers.filter(n => n !== group && !paused.has(n) && !itemsIn(n).length);
+    return itemsIn(group).length + Math.max(0, availableItems().length - emptyOthers.length);
+  }
 
-export function setItemCount(s,count){
-  if(!Number.isInteger(count)||count<1||count>maxItems)return;
-  const blocks=blocksIn(s);
-  if(!blocks.length)blocks.push(emptyBlock(blocks));
-  while(s.cart.length<count)addItem(s,smallest(blocks));
-  while(s.cart.length>count){
-    const block=largest(blocks);
-    removeLast(s,block);
-    if(!block.ids.length)blocks.splice(blocks.indexOf(block),1);
+  function initShipment(group, sellerId) {
+    if (s.shipping[group] && s.shipping[group].seller !== sellerId) {
+      for (const [id,item] of Object.entries(s.items)) {
+        if (item.group === group && !s.cart.includes(id)) delete s.items[id];
+      }
+    }
+    const seller = sellers[sellerId];
+    s.shipping[group] = {...basicShipment(), seller:sellerId, carrier:seller.carrier,
+      delivery:sellerId === 'vladimir' ? 175 : seller.delivery, address:seller.address || '', timing:seller.timing};
+    delete s.deliveryModes[group];
+    delete s.deliveryChoices[group];
+    delete s.deliverySelections[group];
   }
-  commitBlocks(s,blocks);
-}
 
-export function setBlockCount(s,count){
-  if(!Number.isInteger(count)||count<1||count>maxBlocks)return;
-  const blocks=blocksIn(s);
-  while(blocks.length>count){
-    const removed=blocks.pop();
-    for(const id of removed.ids)smallest(blocks).ids.push(id);
+  function restore(group) {
+    const lines = paused.get(group) || [];
+    for (const {id, quantity, selected} of lines) {
+      if (s.cart.includes(id)) continue;
+      s.cart.push(id);
+      s.quantities[id] = quantity;
+      s.checkoutSelections[id] = selected;
+    }
+    paused.delete(group);
   }
-  while(blocks.length<count)blocks.push(emptyBlock(blocks));
-  for(const block of blocks.filter(b=>!b.ids.length)){
-    const donor=largest(blocks);
-    if(donor.ids.length>1)block.ids.push(donor.ids.pop());
-    else addItem(s,block);
-  }
-  while(largest(blocks).ids.length-smallest(blocks).ids.length>1){
-    smallest(blocks).ids.push(largest(blocks).ids.pop());
-  }
-  commitBlocks(s,blocks);
-}
 
-export function setItemsInBlock(s,group,count){
-  const blocks=blocksIn(s);
-  const block=blocks.find(b=>b.seller===s.shipping[group]?.seller);
-  if(!block||!Number.isInteger(count)||count<1||count>maxItems-s.cart.length+block.ids.length)return;
-  while(block.ids.length<count)addItem(s,block);
-  while(block.ids.length>count)removeLast(s,block);
-  commitBlocks(s,blocks);
+  // Purchases from the checkout, listing and recommendations use the same three slots.
+  function sync() {
+    // Adding one recommendation only returns that line, even when its block was paused.
+    for (const [group,lines] of paused) {
+      const remaining = lines.filter(line => !s.cart.includes(line.id));
+      if (remaining.length) paused.set(group, remaining);
+      else paused.delete(group);
+    }
+    for (const id of s.cart) {
+      if (s.items[id] && s.shipping[s.items[id].group]) continue;
+      const item = basicItem(id);
+      const free = blockNumbers.filter(n => !paused.has(n) && !itemsIn(n).length);
+      let group = blockNumbers.find(n => s.shipping[n]?.seller === item.seller);
+      if (free.length > availableItems().length && !free.includes(group)) group = undefined;
+      if (!group) {
+        group = free[0];
+        if (group) initShipment(group, item.seller);
+        else {
+          group = blockNumbers.find(n => itemsIn(n).some(key => s.items[key].seller === item.seller))
+            || blockNumbers.find(n => itemsIn(n).length) || blockNumbers[0];
+        }
+      }
+      item.group = group;
+      s.items[id] = item;
+    }
+    s.cart.sort((a,b) => s.items[a].group - s.items[b].group);
+  }
+
+  function addLine(group) {
+    const available = availableItems();
+    if (!available.length) return;
+    if (!s.shipping[group]) {
+      const used = Object.values(s.shipping).map(sh => sh.seller);
+      const seed = available.find(id => !used.includes(catalog[id].seller)) || available[0];
+      initShipment(group, catalog[seed].seller);
+    }
+    const seller = s.shipping[group].seller;
+    const id = available.find(key => catalog[key].seller === seller) || available[0];
+    s.items[id] = {...basicItem(id), group, seller};
+    s.cart.push(id);
+    s.quantities[id] = 1;
+    s.checkoutSelections[id] = true;
+  }
+
+  function setEnabled(group, enabled) {
+    if (!blockNumbers.includes(group)) return;
+    const ids = itemsIn(group);
+    if (enabled) {
+      if (ids.length) return;
+      if (paused.has(group)) restore(group);
+      else addLine(group);
+    } else if (ids.length) {
+      const lines = ids.map(id => ({id, quantity:s.quantities[id], selected:s.checkoutSelections[id] !== false}));
+      paused.set(group, [...lines, ...(paused.get(group) || [])]);
+      const removing = new Set(ids);
+      s.cart = s.cart.filter(id => !removing.has(id));
+      for (const id of ids) {
+        delete s.quantities[id];
+        delete s.checkoutSelections[id];
+      }
+    }
+  }
+
+  function resize(group, count) {
+    const ids = itemsIn(group);
+    if (!ids.length || !Number.isInteger(count) || count < 1 || count > capacity(group)) return;
+    for (let i = ids.length; i < count; i++) addLine(group);
+    for (const id of ids.slice(count)) {
+      s.cart = s.cart.filter(key => key !== id);
+      delete s.items[id];
+      delete s.quantities[id];
+      delete s.checkoutSelections[id];
+    }
+  }
+
+  return {sync, itemsIn, capacity, setEnabled, resize};
 }
