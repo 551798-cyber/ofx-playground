@@ -138,7 +138,9 @@ const engine=process.env.QA_ENGINE||'chromium';
     }
     await click('[data-pg=tab][value=order]');await edit('item.title','Моя пара');assert.match(await el('.checkout-item').first().innerText(),/Моя пара/);
     const finalTotal=await total();
-    await click('[data-pg=mode][value=preview]');assert(await el('#config').isHidden());assert(await el('#scenario').isHidden());await click('.pg-exit');assert.equal(await total(),finalTotal);
+    await click('[data-pg=mode][value=preview]');assert(await el('#config').isHidden());assert(await el('#scenario').isHidden());
+    await more('puma').click();await p.keyboard.press('Escape');assert(await el('#info-layer').isHidden());
+    assert.equal(await el('body').getAttribute('data-mode'),'preview');await click('.pg-exit');assert.equal(await total(),finalTotal);
     await click('[data-action=back]');assert(await el('.q1-card').isVisible());await click('.q1-footer [data-action=buy]');await ready();
     for(const [width,height] of [[320,568],[390,844],[1280,800]]){
       await p.setViewportSize({width,height});await p.screenshot({path:output+'/screen-'+width+'.png'});

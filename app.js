@@ -1,7 +1,7 @@
 import { deliveryLine } from './delivery-line.mjs';
 import { makeCheckout } from './checkout-view.mjs?v=delivery-actions-1';
 import { createCheckout, catalog, basicItem, basicShipment, itemOf, shipOf, selectedIds, materialize, priceOrder, methods } from './scenarios.mjs?v=free-order-1';
-import { setupWorkbench } from './workbench.mjs?v=pickup-partners-1';
+import { setupWorkbench } from './workbench.mjs?v=sheet-preview-1';
 import { normalizePromoCode } from './promo.mjs?v=summary-promo-1';
 import { sellers as originalSellers, productRecommendations, demoPricing } from './content.js?v=recommendations-1';
 import { q1Product, q1Seller } from './q1-card-data.mjs?v=1';

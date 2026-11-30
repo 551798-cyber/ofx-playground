@@ -150,7 +150,7 @@ function setupWorkbench({s,paymentMethods,escape,render,totals,changeMethod,clos
   });
   document.addEventListener('keydown',e=>{
     if(e.key==='Enter' && e.target.matches('#config input[data-path]:not([type=checkbox]):not([type=color])'))e.target.blur();
-    if(mode==='preview'&&e.key==='Escape'&&!document.querySelector('#device [role=dialog]')){mode='playground';draw()}});
+    if(!e.defaultPrevented&&mode==='preview'&&e.key==='Escape'&&!document.querySelector('#device [role=dialog]')){mode='playground';draw()}});
   return {draw};
 }
 
