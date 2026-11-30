@@ -1,7 +1,7 @@
 import { deliveryLine } from './delivery-line.mjs';
-import { makeCheckout } from './checkout-view.mjs?v=informer-choice-1';
-import { createCheckout, catalog, basicItem, basicShipment, itemOf, shipOf, selectedIds, materialize, priceOrder, methods } from './scenarios.mjs?v=informer-choice-1';
-import { setupWorkbench } from './workbench.mjs?v=informer-choice-1';
+import { makeCheckout } from './checkout-view.mjs?v=order-blocks-1';
+import { createCheckout, catalog, basicItem, basicShipment, itemOf, shipOf, selectedIds, materialize, priceOrder, installmentPayments, methods } from './scenarios.mjs?v=order-blocks-1';
+import { setupWorkbench } from './workbench.mjs?v=order-blocks-1';
 import { normalizePromoCode } from './promo.mjs?v=summary-promo-1';
 import { sellers as originalSellers, productRecommendations, demoPricing } from './content.js?v=recommendations-1';
 import { q1Product, q1Seller } from './q1-card-data.mjs?v=1';
@@ -12,7 +12,7 @@ import { listingBody } from './listing.js?v=delivery-actions-1';
 import { setupDelivery } from './delivery.mjs?v=delivery-actions-1';
 import { selectDeliveryMethod, courierSelection, sellerAddress } from './delivery-modes.mjs?v=address-fee-1';
 import { setupPayment, paymentIcon, paymentMethods } from './payment.mjs?v=wallet-sbp-1';
-import { setupInfoSheets } from './info-sheets.mjs?v=delivery-actions-1';
+import { setupInfoSheets } from './info-sheets.mjs?v=order-blocks-1';
 import { setupProductActions, toggleFavorite } from './product-actions.mjs?v=1';
 import { toggleCheckoutItem } from './checkout-selection.mjs?v=1';
 
@@ -327,8 +327,7 @@ function showRecommendations(id){
 }
 
 function openItemActions(id,button){
-  const title=products[id].title;
-  infoSheets.openItemActions(button,escape(title),state.favorites?.includes(id),command=>{
+  infoSheets.openItemActions(button,state.favorites?.includes(id),command=>{
     if(command==='similar')return showRecommendations(id);
     if(command==='favorite'){
       const on=toggleFavorite(state,id);
@@ -351,6 +350,13 @@ function handleAction(event) {
   if(action==='guarantee'){
     const it=state.items[id];
     if(it?.guarantee && state.checkoutSelections[id]!==false){it.guaranteeOn=!it.guaranteeOn;render(activeMain().scrollTop)}
+    return;
+  }
+  if(action==='apply-installments'){
+    const t=totals();
+    if(!state.flags.installmentOn||!t.count||t.total<=0)return;
+    const rows=installmentPayments(t.total).map((part,i)=>`<p class="ofx-row"><span>Платёж ${i+1}</span><span>${money(part)}</span></p>`).join('');
+    openDialog('Рассрочка',`<p class="ofx-row"><span>К оплате сейчас</span><strong>0 ₽</strong></p>${rows}<button class="button primary" data-sheet="close">Готово</button>`);
     return;
   }
   if (action === 'installments') {state.flags.installmentOn=!state.flags.installmentOn;render(activeMain().scrollTop);return}

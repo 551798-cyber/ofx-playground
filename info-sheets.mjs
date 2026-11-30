@@ -65,7 +65,7 @@ export function setupInfoSheets({ app, image }) {
   function show(kind,trigger,content){
     opener=trigger;
     layer.innerHTML = `<button class="info-scrim" data-info-close aria-label="Закрыть шторку" tabindex="-1"></button>
-      <section class="info-sheet ${kind}-sheet" role="dialog" aria-modal="true" aria-labelledby="info-title" tabindex="-1">
+      <section class="info-sheet ${kind}-sheet" role="dialog" aria-modal="true" ${kind==='item-actions'?'aria-label="Действия с товаром"':'aria-labelledby="info-title"'} tabindex="-1">
         <button class="sheet-grip info-grip" data-info-close aria-label="Закрыть шторку"><span></span></button>
         ${content}
       </section>`;
@@ -80,12 +80,12 @@ export function setupInfoSheets({ app, image }) {
         <div class="info-sheet-body">${kind === 'save' ? saveContent() : bonusContent()}</div>
         <footer class="info-sheet-footer"><button class="button primary" data-info-close>${kind === 'save' ? 'Закрыть' : 'Круто!'}</button><div class="home-indicator" aria-hidden="true"></div></footer>`);
     },
-    openItemActions(trigger,title,isFavorite,onCommand){
+    openItemActions(trigger,isFavorite,onCommand){
       itemCommand=onCommand;
-      show('item-actions',trigger,`<div class="info-sheet-body"><h2 id="info-title">${title}</h2>
+      show('item-actions',trigger,`<div class="info-sheet-body">
         <button data-item-command="favorite">${isFavorite?'Убрать из избранного':'Добавить в избранное'}</button>
-        <button data-item-command="remove">Удалить</button>
-        <button data-item-command="similar">Найти похожее</button></div><div class="ofx-home" aria-hidden="true"></div>`);
+        <button data-item-command="similar">Найти похожее</button>
+        <button data-item-command="remove">Удалить</button></div><div class="ofx-home" aria-hidden="true"></div>`);
     }
   };
 }

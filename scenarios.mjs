@@ -34,7 +34,7 @@ export const informerTypes = {
 export const basicShipment = () => ({
   address:'Мирской переулок, 10', carrier:'Яндекс', delivery:100, timing:'',
   informer:'none', badge:'none', badgeText:'есть цена дешевле', badgeColor:'#c2c1be', trusts:[deliveryTrusts[0]],
-  chips:false, labels:[...chipLabels], more:false, moreCount:3, discount:0
+  chips:true, labels:[chipLabels[0]], more:false, moreCount:3, discount:0
 });
 export const flags = () => ({
   trusts:[...headerTrusts], banner:false,bannerTitle:'Возможна предоплата',
@@ -86,7 +86,12 @@ export function createPreset(i) {
   return s;
 }
 export const itemOf=(s,id)=>s.items[id] || basicItem(id);
-export const shipOf=(s,g)=>({...basicShipment(),...s.shipping[g],...s.deliverySelections[g]});
+export function shipOf(s,g){
+  const sh={...basicShipment(),...s.shipping[g],...s.deliverySelections[g]};
+  sh.labels=sh.labels.filter(Boolean).slice(0,2);
+  if(!sh.labels.length)sh.labels=[chipLabels[0]];
+  return sh;
+}
 export const groupsOf=(s,ids=s.cart)=>[...new Set(ids.map(id=>itemOf(s,id).group))];
 export const selectedIds=s=>s.cart.filter(id=>s.checkoutSelections[id]!==false);
 export function materialize(s, products) {
@@ -98,6 +103,11 @@ export function materialize(s, products) {
   }
 }
 const cents=n=>Math.round(n*100)/100;
+export function installmentPayments(total){
+  const minor=Math.round(total*100);
+  const part=Math.floor(minor/4);
+  return Array.from({length:4},(_,index)=>(part+(index<minor%4?1:0))/100);
+}
 export function priceOrder(s,products,sellers,demoPricing) {
   const ids=selectedIds(s);
   // Базовый калькулятор сохраняет правила Хватамбы, кошелька и скидки за количество.

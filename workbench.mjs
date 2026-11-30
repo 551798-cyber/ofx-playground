@@ -1,9 +1,10 @@
+import {maxBlocks,maxItems,setBlockCount,setItemCount,setItemsInBlock} from './order-blocks.mjs';
 import { pickupPoints, pickupFor } from './pickup-points.mjs';
-import { catalog, sequence, basicItem, itemOf, shipOf, groupsOf, methods, headerTrusts, deliveryTrusts, chipLabels, offerParts, informerTypes } from './scenarios.mjs?v=informer-choice-1';
+import { catalog, basicItem, itemOf, shipOf, groupsOf, methods, headerTrusts, deliveryTrusts, chipLabels, offerParts, informerTypes } from './scenarios.mjs?v=order-blocks-1';
 
 function setupWorkbench({s,paymentMethods,escape,render,totals,changeMethod,closeLayers}){
   const $=x=>document.querySelector(x);
-  let section='promo', target='', group=1;
+  let section='order', target='', group=1;
   let mode=new URLSearchParams(location.search).get('mode')==='preview'?'preview':'playground';
   const opts=(obj,val)=>Object.entries(obj).map(([v,k])=>`<option value="${escape(v)}" ${String(v)===String(val)?'selected':''}>${escape(k)}</option>`).join('');
   const select=(label,path,obj,val)=>`<label class="pg-field"><span>${label}</span><select data-path="${path}">${opts(obj,val)}</select></label>`;
@@ -12,10 +13,15 @@ function setupWorkbench({s,paymentMethods,escape,render,totals,changeMethod,clos
   const btn=(a,l,attrs='')=>`<button type="button" data-pg="${a}" ${attrs}>${l}</button>`;
   const block=(h,html)=>`<section class="pg-block"><h3>${h}</h3>${html}</section>`;
   const options=arr=>Object.fromEntries(arr.map(x=>[x,x]));
-  function countControl(){return `<div class="pg-field"><span>Уникальных товаров</span><div class="pg-count">${[1,2,3,5,10].map(n=>btn('count',n,`value="${n}" aria-pressed="${s.cart.length===n}"`)).join('')}</div></div>`}
-
-  const productChoice=(field='target')=>select('Товар',field,Object.fromEntries(s.cart.map((k,i)=>[k,`${i+1}. ${itemOf(s,k).title}`])),target);
-  const shipmentChoice=(field='group')=>select('Отправка',field,Object.fromEntries(groupsOf(s).map(g=>[g,`Доставка ${g}`])),group);
+  const blockItems=()=>s.cart.filter(id=>itemOf(s,id).group===group);
+  const counts=(max)=>options(Array.from({length:max},(_,i)=>i+1));
+  const productChoice=(field='target')=>select('Товар',field,Object.fromEntries(blockItems().map((k,i)=>[k,`${i+1}. ${itemOf(s,k).title}`])),target);
+  const shipmentChoice=()=>select('Настроить блок','group',Object.fromEntries(groupsOf(s).map((g,i)=>[g,`Блок ${i+1}`])),group);
+  function composition(){
+    return select('Товаров в заказе','itemCount',s.cart.length?counts(maxItems):{0:'0',...counts(maxItems)},s.cart.length)+
+      select('Блоков доставки','blockCount',s.cart.length?counts(maxBlocks):{0:'0',...counts(maxBlocks)},groupsOf(s).length)+
+      (s.cart.length?shipmentChoice()+select('Товаров в этом блоке','blockSize',counts(maxItems-s.cart.length+blockItems().length),blockItems().length):'');
+  }
   function partsEditor(title,path,values,max=12){
     const counts=options(Array.from({length:max},(_,i)=>i+1));
     return select('Количество','size.'+path,counts,values.length)+values.map((value,i)=>input(`${title} ${i+1}`,`part.${path}.${i}`,value,'text')).join('');
@@ -23,9 +29,9 @@ function setupWorkbench({s,paymentMethods,escape,render,totals,changeMethod,clos
   const openSections=new Set(['header','order-items']);
   const fold=(key,title,html)=>`<details class="pg-fold" data-fold="${key}" ${openSections.has(key)?'open':''}><summary>${title}</summary><div>${html}</div></details>`;
   function orderItems(){
-    if(!target)return countControl();
+    if(!target)return '';
     const it=itemOf(s,target);
-    return countControl()+productChoice()+input('Название','item.title',it.title,'text')+
+    return productChoice()+input('Название','item.title',it.title,'text')+
       select('Фотография','item.photo',Object.fromEntries(Object.entries(catalog).map(([k,p])=>[k,p.title])),it.photo)+
       input('Базовая цена, ₽','item.price',it.price)+input('Количество, шт.','quantity',s.quantities[target])+
       toggle('Включён в заказ','selected',s.checkoutSelections[target]!==false);
@@ -36,8 +42,8 @@ function setupWorkbench({s,paymentMethods,escape,render,totals,changeMethod,clos
     const current=point?'':`<option disabled hidden selected value="">${escape(sh.carrier)}</option>`;
     const providers=Object.fromEntries(Object.entries(pickupPoints).map(([id,p])=>[id,p.carrier]));
     const pickup=mode==='pickup'?`<label class="pg-field"><span>Служба ПВЗ</span><select data-path="pickup">${current}${opts(providers,point?.id)}</select></label>`:'';
-    return fold('order-items','Товары',orderItems())+
-      (s.cart.length?fold('order-ship','Доставка',shipmentChoice()+select('Способ получения','method',methods,mode)+pickup+
+    return composition()+(target?fold('order-items','Товары',orderItems()):'')+
+      (s.cart.length?fold('order-ship','Доставка',select('Способ получения','method',methods,mode)+pickup+
         input('Адрес','ship.address',sh.address,'text')+input('Срок получения','ship.timing',sh.timing,'text')+input('Тариф, ₽','ship.delivery',sh.delivery)):'')+
       fold('order-pay','Оплата',select('Способ оплаты','paymentMethod',Object.fromEntries(paymentMethods.map(x=>[x.id,x.title])),s.paymentMethod));
   }
@@ -46,16 +52,17 @@ function setupWorkbench({s,paymentMethods,escape,render,totals,changeMethod,clos
     let shipping='',goods='';
     if(s.cart.length){
       const variants={none:'Без информера',...Object.fromEntries(Object.entries(informerTypes).map(([id,type])=>[id,type.label]))};
-      shipping=fold('shipping','Промо доставки',shipmentChoice()+select('Информер','ship.informer',variants,sh.informer)+
-        toggle('Условия получения','ship.chips',sh.chips)+(sh.chips?partsEditor('Условие','ship.labels',sh.labels)+toggle('Показывать «Ещё»','ship.more',sh.more)+(sh.more?input('Количество в «Ещё»','ship.moreCount',sh.moreCount):''):''));
+      shipping=fold('shipping','Промо доставки',select('Информер','ship.informer',variants,sh.informer)+
+        '<h4>Условия получения</h4>'+partsEditor('Условие','ship.labels',sh.labels,2)+
+        toggle('Показывать «Ещё»','ship.more',sh.more)+(sh.more?input('Количество в «Ещё»','ship.moreCount',sh.moreCount):''));
       goods=fold('goods','Промо товара',productChoice()+toggle('Подпись под названием','item.offer',it.offer)+
         (it.offer?partsEditor('Фрагмент','item.parts',it.parts):'')+
         toggle('Счётчик количества','item.stepper',it.stepper)+toggle('Блок «Авито Гарантия»','item.guarantee',it.guarantee)+(it.guarantee?'<p class="pg-hint">Переключатель в карточке показывает состояние гарантии. Её стоимость пока не входит в итог.</p>':''));
     }
-    return fold('header','Трасты над заказом','<p class="pg-hint">Всегда на экране · 1–2 сообщения</p>'+partsEditor('Сообщение','flags.trusts',s.flags.trusts,2))+
-      shipping+goods+fold('banner','Баннер кошелька',toggle('Показывать баннер','flags.banner',s.flags.banner)+
+    return (s.cart.length?shipmentChoice():'')+fold('header','Трасты над заказом','<p class="pg-hint">Всегда на экране · 1–2 сообщения</p>'+partsEditor('Сообщение','flags.trusts',s.flags.trusts,2))+
+      shipping+goods+fold('banner','Баннер в блоке стоимости',toggle('Показывать баннер','flags.banner',s.flags.banner)+
         (s.flags.banner?input('Заголовок','flags.bannerTitle',s.flags.bannerTitle,'text')+input('Подзаголовок','flags.bannerSubtitle',s.flags.bannerSubtitle,'text')+input('Цвет фона','flags.bannerColor',s.flags.bannerColor,'color'):''))+
-      fold('discount','Скидки и бонусы',(it?productChoice('discountTarget')+input('Скидка на единицу, ₽','item.sale',it.sale)+toggle('Скидка за количество у продавца','sellerBundle',s.bundleSellers.includes(it.seller))+shipmentChoice('discountGroup')+input('Скидка на доставку, ₽','ship.discount',sh.discount):'')+costs());
+      fold('discount','Скидки и бонусы',(it?productChoice('discountTarget')+input('Скидка на единицу, ₽','item.sale',it.sale)+toggle('Скидка за количество в этом блоке','sellerBundle',s.bundleSellers.includes(it.seller))+input('Скидка на доставку, ₽','ship.discount',sh.discount):'')+costs());
   }
 
   function costs(){return toggle('Скидка за количество','flags.bundle',s.flags.bundle)+toggle('Промокоды','flags.promo',s.flags.promo)+
@@ -67,7 +74,7 @@ function setupWorkbench({s,paymentMethods,escape,render,totals,changeMethod,clos
       if(d.open)openSections.add(d.dataset.fold);else openSections.delete(d.dataset.fold);
     }
     $('#config').innerHTML=
-    `<nav class="pg-tabs pg-config-tabs" aria-label="Настройки экрана">${[['promo','Промо'],['order','Чекаут']].map(([k,l])=>btn('tab',l,`value="${k}" aria-pressed="${section===k}"`)).join('')}</nav>`+
+    `<nav class="pg-tabs pg-config-tabs" aria-label="Настройки экрана">${[['order','Чекаут'],['promo','Промо']].map(([k,l])=>btn('tab',l,`value="${k}" aria-pressed="${section===k}"`)).join('')}</nav>`+
     `<div class="pg-module">${section==='promo'?promo():order()}</div>`;
   }
   function renderRight(){
@@ -77,36 +84,34 @@ function setupWorkbench({s,paymentMethods,escape,render,totals,changeMethod,clos
     const active=[
       'Трасты над заказом',
       ...shipments.map(sh=>informerTypes[sh.informer]?.label),
-      ...shipments.flatMap(sh=>sh.chips?sh.labels:[]),
-      shipments.some(sh=>sh.chips&&sh.more)&&'Ещё условия получения',
+      ...shipments.flatMap(sh=>sh.labels),
+      shipments.some(sh=>sh.more)&&'Ещё условия получения',
       items.some(it=>it.offer)&&'Подпись товара', items.some(it=>it.stepper)&&'Счётчик количества',
-      items.some(it=>it.guarantee)&&'Авито Гарантия', s.flags.banner&&'Баннер кошелька',
+      items.some(it=>it.guarantee)&&'Авито Гарантия', s.flags.banner&&'Баннер в блоке стоимости',
       s.flags.promo&&'Промокоды', s.flags.bonuses&&'Бонусы', s.flags.installments&&'Рассрочка',
       s.flags.bundle&&'Скидка за количество', t.manual>0&&'Скидка на товар',
       t.walletDiscount>0&&'Скидка кошелька', t.discount>0&&'Хватамба', t.shippingDiscount>0&&'Скидка на доставку'
     ].filter(Boolean);
     $('#scenario').innerHTML=
     block('Активные функции',`<div class="pg-tags">${[...new Set(active)].map(x=>`<span>${escape(x)}</span>`).join('')}</div>`)+
-    block('Правила расчёта',`<ul><li>Учитываются выбранные доступные товары.</li><li>Тариф начисляется один раз за непустую отправку.</li>${s.flags.bundle?'<li>Скидка 25% действует от трёх выбранных единиц участвующего продавца.</li>':''}${s.flags.bonuses?'<li>Списание ограничено балансом, лимитом и стоимостью товаров.</li>':''}${s.flags.installments?'<li>Сумма в строке рассрочки взята из макета.</li>':''}</ul>`);
+    block('Правила расчёта',`<ul><li>Учитываются выбранные доступные товары.</li><li>Тариф начисляется один раз за непустую отправку.</li>${s.flags.bundle?'<li>Скидка 25% действует от трёх выбранных единиц в блоке, для которого она включена.</li>':''}${s.flags.bonuses?'<li>Списание ограничено балансом, лимитом и стоимостью товаров.</li>':''}${s.flags.installments?'<li>При рассрочке сумма делится на четыре платежа. Сегодня к оплате 0 ₽.</li>':''}</ul>`);
   }
   function draw(){
-    if(!s.cart.includes(target))target=s.cart[0]||'';
     if(!groupsOf(s).includes(group))group=groupsOf(s)[0]||1;
+    if(!blockItems().includes(target))target=blockItems()[0]||'';
     renderLeft();renderRight();document.body.dataset.mode=mode;
     document.querySelectorAll('[data-pg=mode]').forEach(b=>b.setAttribute('aria-pressed',b.value===mode));
   }
   function refresh(){closeLayers();render(document.querySelector('#app main')?.scrollTop||0)}
-  function resizeCart(n){
-    for(const id of [...sequence,...Object.keys(catalog)]){if(s.cart.length>=n)break;if(!s.cart.includes(id)){s.cart.push(id);s.quantities[id]=1;s.checkoutSelections[id]=true}}
-    for(const id of s.cart.splice(n)){delete s.quantities[id];delete s.checkoutSelections[id]}
-    refresh();
-  }
   document.addEventListener('change',e=>{
     const el=e.target,path=el.dataset.path;if(!path)return;
     const [scope,key]=path.split('.');
     const v=el.type==='checkbox'?el.checked:el.type==='number'?Math.max(0,Math.min(10000000,Number(el.value)||0)):el.value;
+    if(scope==='itemCount'){if(+v)setItemCount(s,+v);return refresh()}
+    if(scope==='blockCount'){if(+v)setBlockCount(s,+v);return refresh()}
+    if(scope==='blockSize'){setItemsInBlock(s,group,+v);return refresh()}
     if(scope==='target'||scope==='discountTarget'){target=v;group=itemOf(s,v).group;return draw()}
-    if(scope==='group'||scope==='discountGroup'){group=+v;return draw()}
+    if(scope==='group'){group=+v;return draw()}
     if(scope==='size'||scope==='part'){
       const [,owner,field,position]=path.split('.');
       const record=owner==='flags'?s.flags:owner==='item'?s.items[target]:(s.shipping[group]=shipOf(s,group));
@@ -143,7 +148,6 @@ function setupWorkbench({s,paymentMethods,escape,render,totals,changeMethod,clos
     const a=b.dataset.pg;
     if(a==='mode'){mode=b.value;draw()}
     if(a==='tab'){section=b.value;draw()}
-    if(a==='count')resizeCart(+b.value);
   });
   document.addEventListener('keydown',e=>{
     if(e.key==='Enter' && e.target.matches('#config input[data-path]:not([type=checkbox]):not([type=color])'))e.target.blur();

@@ -1,6 +1,6 @@
 import { deliveryLine } from './delivery-line.mjs';
 import { pickupLogo } from './pickup-points.mjs';
-import { itemOf, shipOf, groupsOf, selectedIds, methods, informerTypes } from './scenarios.mjs?v=informer-choice-1';
+import { itemOf, shipOf, groupsOf, selectedIds, methods, informerTypes, installmentPayments } from './scenarios.mjs?v=order-blocks-1';
 import { checkoutRecommendations } from './content.js';
 
 function makeCheckout({s,products,money,escape:e,image,productPhoto,productPreview,quantityStepper,checkoutRec,header,paymentIcon,paymentMethods,countLabel,totals}){
@@ -20,8 +20,8 @@ function makeCheckout({s,products,money,escape:e,image,productPhoto,productPrevi
     const d=shipOf(s,g),ids=s.cart.filter(id=>itemOf(s,id).group===g),mode=s.deliveryModes[g]||'pickup';
     const carrier=mode==='pickup'?d.carrier:methods[mode], title=e(carrier);
     const logo=mode==='pickup'&&pickupLogo(d);
-    const badges=d.chips?d.labels.map((label,i)=>(i<2?fig(['788cc.svg','ab92a.svg'][i]):'')+e(label)):[];
-    if(d.chips && d.more)badges.push('Ещё '+d.moreCount+' '+fig('d1c46.svg'));
+    const badges=d.labels.map((label,i)=>(i<2?fig(['788cc.svg','ab92a.svg'][i]):'')+e(label));
+    if(d.more)badges.push('Ещё '+d.moreCount+' '+fig('d1c46.svg'));
     const details=deliveryLine(money,Math.max(0,d.delivery-d.discount),d.timing,d.address||'Выберите адрес');
     const type=informerTypes[d.informer];
     const informer=type?`<span class="ofx-badge" style="background:${type.color}">${e(type.label)}${fig(type.icon)}</span>`:'';
@@ -31,6 +31,8 @@ function makeCheckout({s,products,money,escape:e,image,productPhoto,productPrevi
   const red=v=>`<em>−${money(v)}</em>`;
   function summary(t){
     const ids=selectedIds(s), groups=groupsOf(s,ids);
+    const deferred=s.flags.installments&&s.flags.installmentOn;
+    const due=deferred?0:t.total;
     return `<section class="totals ofx-summary"><h2>Стоимость</h2>`+
     (s.flags.banner?action('payment',`${fig('prepay.svg')}<span><strong>${e(s.flags.bannerTitle)}</strong><small>${e(s.flags.bannerSubtitle)}</small></span>${fig('prepay-arrow.svg')}`,`class="ofx-prepay" style="background:${s.flags.bannerColor}"`):'')+
     row(countLabel(t.count),money(t.subtotal)+(t.count?arrow():''),t.count?'summary-products':'')+
@@ -43,20 +45,24 @@ function makeCheckout({s,products,money,escape:e,image,productPhoto,productPrevi
     (s.flags.bundle?row('Скидка за количество',t.bundleDiscount?red(t.bundleDiscount):'<small>Применить</small>','bundle'):'')+
     (s.flags.promo?(s.promoEditing?`<form class="ofx-promo" data-promo-form><input id="promo-code" aria-label="Промокод" placeholder="Введите промокод" maxlength="32" value="${e(s.promoDraft)}"><button>Применить</button></form>`:row('Промокод'+(s.promoCode?' · '+e(s.promoCode):''),t.promoDiscount?red(t.promoDiscount):'<small>Применить</small>','promo-edit')):'')+
     (s.flags.bonuses?`<div class="ofx-row">${action('bonus-info','Бонусы  '+t.bonusBalance+' Б')}<span class="ofx-bonus ${s.bonusEnabled?'on':''}">−${money(t.availableBonus)} ${sw('toggle-bonus',s.bonusEnabled,'Списать бонусы')}</span></div>`:'')+
-    row('Итого',`<strong data-total="${t.total}">${money(t.total)}</strong>`,'','data-final')+'</section>';
+    (deferred?row('Стоимость заказа',money(t.total)):'')+
+    row(deferred?'К оплате сейчас':'Итого',`<strong data-total="${due}">${money(due)}</strong>`,'','data-final')+'</section>';
   }
   function footer(t){
     const method=paymentMethods.find(option=>option.id===s.paymentMethod);
     const wallet=method.id==='wallet';
     const topUp=wallet&&t.total>method.balance;
-    const label=topUp?'Пополнить и оплатить':`Оплатить ${money(t.total)}`;
+    const deferred=s.flags.installments&&s.flags.installmentOn;
+    const label=deferred?'Оформить рассрочку':topUp?'Пополнить и оплатить':`Оплатить ${money(t.total)}`;
     const symbol=wallet
       ? `<span class="ofx-wallet">${fig('a9ecb.svg')}<span class="ofx-wallet-balance">${money(method.balance)}</span><span class="ofx-wallet-sbp">СБП</span></span>`
       : `<span class="ofx-payment-method"><span class="ofx-method-icon">${paymentIcon(method.id,image)}</span><span class="ofx-method-name">${e(method.id==='cash'?'Наличными':method.title)}</span></span>`;
     const methodLabel=wallet?`Кошелёк, ${money(method.balance)}, СБП`:method.title;
     const selector=action('payment',symbol,`class="payment-logo" aria-label="Способ оплаты — ${e(methodLabel)}"`);
-    const installment=s.flags.installments?`<div class="ofx-installment"><span class="ofx-installment-icon">${fig('c7b4f.svg')}</span><span>5 724 ₽ × 10 мес. в рассрочку</span>${action('installments',fig(s.flags.installmentOn?'ec274.svg':'d24e0.svg'),`class="ofx-installment-switch" role="switch" aria-checked="${s.flags.installmentOn}" aria-label="Рассрочка"`)}</div>`:'';
-    return `<footer class="ofx-footer">${installment}<div class="ofx-pay">${selector}<button class="pay-button button primary" disabled>${label}</button></div><div class="ofx-home" aria-hidden="true"></div></footer>`;
+    const payments=installmentPayments(t.total);
+    const installmentText=payments[0]===payments[3]?`${money(payments[0])} × 4 в рассрочку`:`Рассрочка в 4 платежа от ${money(payments[3])}`;
+    const installment=s.flags.installments?`<div class="ofx-installment"><span class="ofx-installment-icon">${fig('c7b4f.svg')}</span><span>${installmentText}</span>${action('installments',fig(s.flags.installmentOn?'ec274.svg':'d24e0.svg'),`class="ofx-installment-switch" role="switch" aria-checked="${s.flags.installmentOn}" aria-label="Рассрочка"`)}</div>`:'';
+    return `<footer class="ofx-footer">${installment}<div class="ofx-pay">${selector}<button class="pay-button button primary" ${deferred&&t.count&&t.total>0?'data-action="apply-installments"':'disabled'}>${label}</button></div><div class="ofx-home" aria-hidden="true"></div></footer>`;
   }
   function recommendations(){
     let ids=checkoutRecommendations;
