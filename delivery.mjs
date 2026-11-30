@@ -1,3 +1,4 @@
+import { deliveryLine } from './delivery-line.mjs';
 import { sellerMapPage, courierPage, courierSelection, sellerAddress } from './delivery-modes.mjs?v=address-fee-1';
 
 import { pickupPoints, pickupFor } from './pickup-points.mjs';
@@ -17,7 +18,7 @@ export function setupDelivery({ app, state, render, image, icon, statusBar, mone
         <h2 id="address-title">Адрес</h2>
         <div class="address-sheet-body"><div class="address-options" role="radiogroup" aria-label="Рекомендованные адреса">${ids.map(id => {
           const p = pickupPoints[id];
-          return `<label class="address-option"><input type="radio" name="pickup-address" value="${id}" ${id === flow.addressId ? 'checked' : ''}><span><span class="address-option-title">${escape(p.label)}</span><span class="address-option-hint">${p.hint?escape(p.hint)+' · ':''}${p.timing} · ${money(p.delivery)}</span></span></label>`;
+          return `<label class="address-option"><input type="radio" name="pickup-address" value="${id}" ${id === flow.addressId ? 'checked' : ''}><span><span class="address-option-title">${escape(p.label)}</span><span class="address-option-hint">${p.hint?escape(p.hint)+' · ':''}${escape(deliveryLine(money,p.delivery,p.timing))}</span></span></label>`;
         }).join('')}</div><button class="new-address" data-delivery-action="map">${image('delivery/add.svg')}<span>Добавить новый адрес</span></button></div>
         <footer class="address-sheet-footer"><button class="button primary" data-delivery-action="confirm-address" ${flow.addressId?'':'disabled'}>Выбрать</button><div class="home-indicator" aria-hidden="true"></div></footer>
       </section>`;
@@ -27,11 +28,11 @@ export function setupDelivery({ app, state, render, image, icon, statusBar, mone
     const p = pickupPoints[flow.mapId];
     return `<section class="delivery-map-page" role="dialog" aria-modal="true" aria-label="Выбор пункта выдачи" tabindex="-1">
       <header class="delivery-map-header">${statusBar(true)}<nav><button data-delivery-action="back" aria-label="Назад к адресам">${icon('delivery/e53e8.svg')}</button><h1>Способ доставки</h1></nav><div class="delivery-map-tabs"><button disabled>Все</button><button class="selected" aria-current="page" disabled>Пункт выдачи</button><button disabled>Курьер</button></div></header>
-      <div class="pickup-map" aria-label="Демонстрационная карта пунктов выдачи">${image('delivery/38e5e.png','pickup-map-image')}<div class="map-pins">${Object.values(pickupPoints).map(point => `<button class="pickup-pin" style="left:${point.x}%;top:${point.y}%" data-delivery-action="select-point" data-point="${point.id}" aria-label="Пункт выдачи: ${point.title}" aria-pressed="${p.id === point.id}"><span class="pin-caption"><strong>${point.title}</strong><span>${money(point.delivery)}, ${point.timing}</span></span>${image(p.id === point.id ? 'delivery/2002d.svg' : 'delivery/497e1.svg')}</button>`).join('')}</div></div>
+      <div class="pickup-map" aria-label="Демонстрационная карта пунктов выдачи">${image('delivery/38e5e.png','pickup-map-image')}<div class="map-pins">${Object.values(pickupPoints).map(point => `<button class="pickup-pin" style="left:${point.x}%;top:${point.y}%" data-delivery-action="select-point" data-point="${point.id}" aria-label="Пункт выдачи: ${point.title}" aria-pressed="${p.id === point.id}"><span class="pin-caption"><strong>${point.title}</strong><span>${escape(deliveryLine(money,point.delivery,point.timing))}</span></span>${image(p.id === point.id ? 'delivery/2002d.svg' : 'delivery/497e1.svg')}</button>`).join('')}</div></div>
       <div class="map-filters horizontal"><button disabled aria-label="Фильтры">${image('delivery/f5b4a.svg')}</button><button disabled>Службы доставки ${image('delivery/23189.svg')}</button><button disabled>Без выходных</button><button disabled>Есть примерка</button></div>
       <section class="pickup-detail ${flow.expanded ? 'expanded' : ''}" aria-labelledby="pickup-title">
         <button class="sheet-grip" data-delivery-action="expand" aria-expanded="${flow.expanded}" aria-controls="pickup-extra" aria-label="${flow.expanded ? 'Свернуть' : 'Развернуть'} карточку пункта"><span></span></button>
-        <div class="pickup-detail-body"><div class="pickup-heading"><div><h2 id="pickup-title">${p.title}</h2><p>${escape(p.address)}</p></div>${image(p.deliveryIcon,'pickup-logo')}</div><div class="pickup-tags"><span>Доставка ${p.timing}</span>${p.storage?`<span>Хранение ${p.storage}</span>`:''}</div>
+        <div class="pickup-detail-body"><div class="pickup-heading"><div><h2 id="pickup-title">${p.title}</h2><p>${escape(deliveryLine(money,p.delivery,p.timing,p.address))}</p></div>${image(p.deliveryIcon,'pickup-logo')}</div>${p.storage?`<div class="pickup-tags"><span>Хранение ${p.storage}</span></div>`:''}
           <div id="pickup-extra" ${flow.expanded ? '' : 'hidden'}><h3>Время работы</h3><p>Пн — вс: 9:00–21:00</p><h3>Особенности</h3><span class="pickup-feature">15 минут на проверку</span></div></div>
         <footer class="pickup-footer"><div class="pickup-price"><span>Авито Доставка${p.oldPrice ? ' с кошельком' : ''}</span><span>${p.oldPrice ? `<s>${money(p.oldPrice)}</s> ` : ''}<strong>${money(p.delivery)}</strong></span></div><button class="button primary" data-delivery-action="confirm-point">Доставить сюда</button><div class="home-indicator" aria-hidden="true"></div></footer>
       </section>

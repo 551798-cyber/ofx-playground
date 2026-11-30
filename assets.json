@@ -1421,11 +1421,11 @@
       "source": "408:79080"
     },
     {
-      "id": "ofx-delivery-next",
-      "path": "assets/figma/delivery-next.svg",
+      "id": "ofx-pickup-chevron",
+      "path": "assets/figma/pickup-chevron.svg",
       "kind": "image",
       "used": true,
-      "source": "376:73997"
+      "source": "423:83056"
     },
     {
       "id": "promo-prepay",

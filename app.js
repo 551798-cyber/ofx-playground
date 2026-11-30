@@ -1,18 +1,19 @@
-import { makeCheckout } from './checkout-view.mjs?v=pickup-partners-1';
+import { deliveryLine } from './delivery-line.mjs';
+import { makeCheckout } from './checkout-view.mjs?v=delivery-actions-1';
 import { createCheckout, catalog, basicItem, basicShipment, itemOf, shipOf, selectedIds, materialize, priceOrder, methods } from './scenarios.mjs?v=free-order-1';
 import { setupWorkbench } from './workbench.mjs?v=pickup-partners-1';
 import { normalizePromoCode } from './promo.mjs?v=summary-promo-1';
 import { sellers as originalSellers, productRecommendations, demoPricing } from './content.js?v=recommendations-1';
 import { q1Product, q1Seller } from './q1-card-data.mjs?v=1';
-import { q1Card, setupQ1Card } from './q1-card.mjs?v=1';
+import { q1Card, setupQ1Card } from './q1-card.mjs?v=delivery-actions-1';
 import { checkoutCatalogSeller } from './checkout-catalog.mjs?v=1';
 import { bundlePage, bundleProgress, prepareBundleCatalog } from './bundle.mjs?v=catalog-1';
-import { listingBody } from './listing.js?v=card-cleanup-1';
-import { setupDelivery } from './delivery.mjs?v=pickup-partners-1';
+import { listingBody } from './listing.js?v=delivery-actions-1';
+import { setupDelivery } from './delivery.mjs?v=delivery-actions-1';
 import { selectDeliveryMethod, courierSelection, sellerAddress } from './delivery-modes.mjs?v=address-fee-1';
 import { setupPayment, paymentIcon, paymentMethods } from './payment.mjs?v=wallet-sbp-1';
-import { setupInfoSheets } from './info-sheets.mjs?v=info-1';
-import { setupProductActions } from './product-actions.mjs?v=1';
+import { setupInfoSheets } from './info-sheets.mjs?v=delivery-actions-1';
+import { setupProductActions, toggleFavorite } from './product-actions.mjs?v=1';
 import { toggleCheckoutItem } from './checkout-selection.mjs?v=1';
 
 const app = document.querySelector('#app');
@@ -92,7 +93,7 @@ function productPage() {
       <button class="anchor" ${later}>${image('anchor-1-2268.svg')}От 130 ₽, от 1 дня</button><button class="anchor" ${later}>${image('anchor-1-175.svg')}Можно примерить</button>
       <button class="anchor" ${later}>${image('anchor-1-2325.svg')}4,9 · 349 отзывов</button><button class="anchor" ${later}>Ещё 1</button>
     </div></section>
-    <section class="delivery-section"><div class="pad"><h2>Способ получения</h2><p>Может приехать завтра, от 130 ₽</p></div><div class="delivery-options horizontal"><button class="delivery-option" ${later}><div class="green">Лучшая цена</div><div class="muted">Авито</div><div class="cost">130 ₽, 1–2 дня</div></button><button class="delivery-option" ${later}><div class="purple">Вы уже выбирали</div><div class="muted">Почта России</div><div class="cost">480 ₽, 1–2 дня</div></button><button class="delivery-option" ${later}>Доставка<br>в пункт выдачи<div class="cost">от N ₽</div></button></div></section>
+    <section class="delivery-section"><div class="pad"><h2>Способ получения</h2><p>Может приехать завтра, от 130 ₽</p></div><div class="delivery-options horizontal"><button class="delivery-option" ${later}><div class="green">Лучшая цена</div><div class="muted">Авито</div><div class="cost">130 ₽ · 1–2 дня</div></button><button class="delivery-option" ${later}><div class="purple">Вы уже выбирали</div><div class="muted">Почта России</div><div class="cost">480 ₽ · 1–2 дня</div></button><button class="delivery-option" ${later}>Доставка<br>в пункт выдачи<div class="cost">от N ₽</div></button></div></section>
     ${gap()}<section class="seller-small pad"><h2>${escape(seller.name)} <span class="green">в сети</span></h2><div class="rating">4,4 ${stars()} N отзывов</div><p>Отвечает в течении N</p><div class="contact-buttons"><button class="button" ${later}>Позвонить</button><button class="button" ${later}>Написать</button></div></section>
     ${gap()}<section class="address pad"><div><span class="metro"></span> Метро <span class="muted">7 мин. ${image('b90f5.svg','icon small')}</span></div><p>Город, улица и дом</p><button ${later} style="color:#0099f7">Показать на карте</button></section>
     ${gap()}<section class="pad"><div class="badge"><div class="badge-image">${image('99e1b.png')}</div><div><h3>Заголовок</h3><p>Описание</p></div>${image('14405.svg','arrow')}</div></section>
@@ -317,10 +318,35 @@ const paymentFlow = setupPayment({ app, state, image, onSelect(id) {
   document.querySelector('#announcement').textContent = `Способ оплаты: ${title}. Итого ${money(totals().total)}. Это прототип, оплата не выполняется.`;
 } });
 
+function showRecommendations(id){
+  state.similarTo=id;
+  render(activeMain().scrollTop);
+  const section=app.querySelector('.checkout-recs');
+  activeMain().scrollTop=section.offsetTop;
+  section.querySelector('h2').focus({preventScroll:true});
+}
+
+function openItemActions(id,button){
+  const title=products[id].title;
+  infoSheets.openItemActions(button,escape(title),state.favorites?.includes(id),command=>{
+    if(command==='similar')return showRecommendations(id);
+    if(command==='favorite'){
+      const on=toggleFavorite(state,id);
+      showPurchaseToast(on?'Добавлено в избранное':'Удалено из избранного');
+    }
+    if(command==='remove'){
+      changeCheckoutQuantity(id,-quantity(id),button);
+      (app.querySelector('.ofx-item-more')||activeMain()).focus({preventScroll:true});
+    }
+  });
+}
+
 function handleAction(event) {
   const button = event.target.closest('button[data-action]');
   if (!button || button.disabled) return;
   const { action, id } = button.dataset;
+  if(action==='item-actions')return openItemActions(id,button);
+  if(action==='all-recommendations')return showRecommendations(null);
   if (action === 'shipping-options') { openShipping(Number(button.dataset.seller)); return; }
   if(action==='guarantee'){
     const it=state.items[id];
@@ -467,7 +493,7 @@ async function start() {
   document.querySelector('#retry').hidden = true;
   message.textContent = 'Загружаем прототип…';
   try {
-    const response = await fetch('./assets.json?v=pickup-partners-1', { signal: AbortSignal.timeout(15000) });
+    const response = await fetch('./assets.json?v=delivery-actions-1', { signal: AbortSignal.timeout(15000) });
     if (!response.ok) throw new Error('Asset manifest unavailable');
     const manifest = await response.json();
     const urls = [...new Set(manifest.assets.filter(a => a.kind === 'image' && a.used && (a.path.startsWith('assets/figma/') || !a.path.includes('/',7))).map(a => a.path))];
@@ -521,7 +547,7 @@ function changeMethod(g,m){
 function openShipping(g){
   const d=shipOf(state,g),m=state.deliveryModes[g]||'pickup';
   const modeButtons=Object.entries(methods).map(([k,l])=>`<button data-sheet="method" value="${k}" aria-pressed="${k===m}">${l}</button>`).join('');
-  openDialog('Способ получения',`<div class="ofx-methods">${modeButtons}</div><h3>${escape(d.address||'Выберите адрес')}</h3><p>${money(d.delivery)}${d.timing?' · '+escape(d.timing):''}</p><button class="button primary" data-sheet="address">Выбрать адрес</button>`);
+  openDialog('Способ получения',`<div class="ofx-methods">${modeButtons}</div><h3>${escape(d.address||'Выберите адрес')}</h3><p>${escape(deliveryLine(money,Math.max(0,d.delivery-d.discount),d.timing))}</p><button class="button primary" data-sheet="address">Выбрать адрес</button>`);
   dialog.dataset.group=g;
 }
 dialog.addEventListener('click',ev=>{

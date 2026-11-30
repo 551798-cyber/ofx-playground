@@ -1,3 +1,4 @@
+import { deliveryLine } from './delivery-line.mjs';
 import { pickupLogo } from './pickup-points.mjs';
 import { itemOf, shipOf, groupsOf, selectedIds, methods, informerTypes, informerText } from './scenarios.mjs?v=free-order-1';
 import { checkoutRecommendations } from './content.js';
@@ -7,26 +8,26 @@ function makeCheckout({s,products,money,escape:e,image,productPhoto,productPrevi
   const action=(a,label,attrs='')=>`<button data-action="${a}" ${attrs}>${label}</button>`;
   const arrow=()=>fig('b764d.svg','summary-arrow');
   const sw=(a,on,label,attrs='')=>action(a,fig(on?'ec274.svg':'babe7.svg'),`class="ofx-switch" role="switch" aria-checked="${on}" aria-label="${e(label)}" ${attrs}`);
-  function item(id,t,expanded){
+  function item(id,t){
     const p=products[id],it=itemOf(s,id),on=s.checkoutSelections[id]!==false;
     const price=t.unitPrices[id]??p.price;
     const offer=it.offer?`<p class="ofx-unit-offer">${it.parts.map(e).join(' · ')}</p>`:'';
     const guarantee=it.guarantee?action('guarantee',`Авито Гарантия · 1 990 ₽ ${fig(it.guaranteeOn?'ec274.svg':'guarantee-off.svg')}`,`class="ofx-guarantee" role="switch" aria-checked="${it.guaranteeOn}" data-id="${id}" ${on?'':'disabled'}`):'';
     const selection=action('toggle-checkout-item',on?fig('item-checkbox.svg'):'',`class="ofx-select" data-id="${id}" aria-label="${on?'Исключить':'Выбрать'} ${e(p.title)}" aria-pressed="${on}"`);
-    return `<article class="checkout-item ${on?'':'is-unselected'} ${expanded?'ofx-item-promo':''}" data-product-id="${id}"><div class="checkout-photo">${productPreview(p,productPhoto(p),'checkout-image')}${selection}</div><div class="checkout-item-info"><p class="checkout-price"><strong>${money(price)}</strong>${price<it.price?`<s>${money(it.price)}</s>`:''}</p>${productPreview(p,e(p.title),'checkout-item-title')}${expanded?fig('item-more.svg','ofx-item-more'):''}${offer}${it.stepper?quantityStepper(id):''}${guarantee}</div></article>`;
+    return `<article class="checkout-item ${on?'':'is-unselected'}" data-product-id="${id}"><div class="checkout-photo">${productPreview(p,productPhoto(p),'checkout-image')}${selection}</div><div class="checkout-item-info"><p class="checkout-price"><strong>${money(price)}</strong>${price<it.price?`<s>${money(it.price)}</s>`:''}</p>${productPreview(p,e(p.title),'checkout-item-title')}${action('item-actions',fig('item-more.svg'),`class="ofx-item-more" data-id="${id}" aria-label="Действия с товаром: ${e(p.title)}" aria-haspopup="dialog"`)}${offer}${it.stepper?quantityStepper(id):''}${guarantee}</div></article>`;
   }
   function shipment(g,t){
     const d=shipOf(s,g),ids=s.cart.filter(id=>itemOf(s,id).group===g),mode=s.deliveryModes[g]||'pickup';
     const carrier=mode==='pickup'?d.carrier:methods[mode], title=e(carrier);
     const logo=mode==='pickup'&&pickupLogo(d);
-    const expanded=ids.some(id=>itemOf(s,id).offer || itemOf(s,id).guarantee);
     const badges=d.chips?d.labels.map((label,i)=>(i<2?fig(['788cc.svg','ab92a.svg'][i]):'')+e(label)):[];
     if(d.chips && d.more)badges.push('Ещё '+d.moreCount+' '+fig('d1c46.svg'));
+    const details=deliveryLine(money,Math.max(0,d.delivery-d.discount),d.timing,d.address||'Выберите адрес');
     const informers=informerTypes.filter(type=>d.informers.includes(type.id)).map(type=>{
       const color=type.colorField?` style="background:${d[type.colorField]}"`:'';
       return action('shipping-options',e(informerText(type,d))+' '+fig(type.icon),`class="ofx-badge ${type.id}"${color} data-seller="${g}"`);
     }).join('');
-    return `<section class="seller-group" data-seller="${g}" aria-label="Доставка ${g}"><div class="ofx-delivery"><div class="ofx-carrier">${logo?image(logo,'ofx-carrier-icon'):''}<strong>${title}</strong>${informers}</div><p>${e(d.address||'Выберите адрес')}</p>${d.timing?`<small>${e(d.timing)}</small>`:''}${action('shipping-options',fig('delivery-next.svg'),`data-seller="${g}" class="ofx-next" aria-label="Изменить доставку ${g}"`)}</div>${badges.length?`<div class="ofx-benefits">${badges.map((v,i)=>action('shipping-options',v,`data-seller="${g}" class="${d.more&&i===badges.length-1?'see-more':''}"`)).join('')}</div>`:''}<div class="group-products">${ids.map(id=>item(id,t,expanded)).join('')}</div></section>`;
+    return `<section class="seller-group" data-seller="${g}" aria-label="Доставка ${g}"><div class="ofx-delivery"><div class="ofx-carrier">${logo?image(logo,'ofx-carrier-icon'):''}<strong>${title}</strong>${informers}</div><p class="delivery-line">${e(details)}</p>${action('shipping-options',fig('pickup-chevron.svg'),`data-seller="${g}" class="ofx-next" aria-label="Изменить доставку ${g}"`)}</div>${badges.length?`<div class="ofx-benefits">${badges.map((v,i)=>action('shipping-options',v,`data-seller="${g}" class="${d.more&&i===badges.length-1?'see-more':''}"`)).join('')}</div>`:''}<div class="group-products">${ids.map(id=>item(id,t)).join('')}</div></section>`;
   }
   const row=(label,right,a='',attrs='')=>`<${a?'button':'div'} class="ofx-row" ${a?`data-action="${a}"`:''} ${attrs}><span>${label}</span><span>${right}</span></${a?'button':'div'}>`;
   const red=v=>`<em>−${money(v)}</em>`;
@@ -59,9 +60,22 @@ function makeCheckout({s,products,money,escape:e,image,productPhoto,productPrevi
     const installment=s.flags.installments?`<div class="ofx-installment"><span class="ofx-installment-icon">${fig('c7b4f.svg')}</span><span>5 724 ₽ × 10 мес. в рассрочку</span>${action('installments',fig(s.flags.installmentOn?'ec274.svg':'d24e0.svg'),`class="ofx-installment-switch" role="switch" aria-checked="${s.flags.installmentOn}" aria-label="Рассрочка"`)}</div>`:'';
     return `<footer class="ofx-footer">${installment}<div class="ofx-pay">${selector}<button class="pay-button button primary" disabled>${label}</button></div><div class="ofx-home" aria-hidden="true"></div></footer>`;
   }
+  function recommendations(){
+    let ids=checkoutRecommendations;
+    const relatedTo=s.similarTo;
+    if(relatedTo){
+      const groups=[
+        ['puma','sneakers','balance','balance2002','blue','loafers','nikeBlack','adidasHellstar','margielaWhite','margielaBlack'],
+        ['premiataLaces','flatLaces','rickLaces','nikeBuckles'], ['tarrago','textileDye','masterPolish','washBag'],
+        ['coat','carhartt','jacket'], ['pants','skirt'], ['hat','beret']
+      ];
+      ids=(groups.find(group=>group.includes(relatedTo))||[]).filter(id=>id!==relatedTo);
+    }
+    return `<section class="checkout-recs"><h2 tabindex="-1">${relatedTo?'Похожие товары':'Может заинтересовать'}</h2>${relatedTo?action('all-recommendations','Все рекомендации','class="ofx-all-recs"'):''}${ids.length?`<div class="checkout-grid">${ids.map(checkoutRec).join('')}</div>`:'<p class="ofx-empty">В каталоге прототипа пока нет похожих товаров.</p>'}</section>`;
+  }
   function page(){
     const t=totals();
-    return header(true)+`<main class="screen-scroll checkout-scroll" aria-label="Чекаут" tabindex="-1">${action('save-info',fig('b00c3.svg')+'<span>'+s.flags.trusts.map(e).join(' · ')+'</span>','class="guarantee"')}<div class="seller-groups">${groupsOf(s).map(g=>shipment(g,t)).join('')||'<p class="ofx-empty">Добавьте товар из рекомендаций</p>'}</div>${summary(t)}<section class="checkout-recs"><h2>Может заинтересовать</h2><div class="checkout-grid">${checkoutRecommendations.map(checkoutRec).join('')}</div></section></main>`+footer(t);
+    return header(true)+`<main class="screen-scroll checkout-scroll" aria-label="Чекаут" tabindex="-1">${action('save-info',fig('b00c3.svg')+'<span>'+s.flags.trusts.map(e).join(' · ')+'</span>','class="guarantee"')}<div class="seller-groups">${groupsOf(s).map(g=>shipment(g,t)).join('')||'<p class="ofx-empty">Добавьте товар из рекомендаций</p>'}</div>${summary(t)}${recommendations()}</main>`+footer(t);
   }
   return {page,summary,footer};
 }

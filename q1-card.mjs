@@ -24,7 +24,7 @@ export function q1Card({p,state,image,money,escape,productRec}) {
         <button data-q1="stock">${art('8927f.svg')}<span>В наличии: ${p.stock}</span></button>
         <button data-q1="bonus">${art('7c5bd.svg')}<span>+200 бонусов</span></button>
         <button data-q1="delivery">${art('3c33f.svg')}<span>Скидка на доставку</span></button>
-        <button data-q1="delivery">${art('3c33f.svg')}<span>1—2 дня, от 51 ₽</span></button>
+        <button data-q1="delivery">${art('3c33f.svg')}<span>от 51 ₽ · 1–2 дня</span></button>
       </div>
     </section>
     <section class="q1-seller" aria-label="Продавец Sport Plite">

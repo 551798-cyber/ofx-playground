@@ -1,14 +1,16 @@
-// Informational sheets never change checkout, bonus, or payment state.
+// Shared mobile sheet surface, focus handling and dismiss gestures.
 export function setupInfoSheets({ app, image }) {
   const layer = document.querySelector('#info-layer');
   let opener = null;
   let dragY = null;
+  let itemCommand = null;
 
   function close() {
     layer.hidden = true;
     layer.innerHTML = '';
     app.inert = false;
     dragY = null;
+    itemCommand = null;
     if (opener?.isConnected) opener.focus({ preventScroll: true });
   }
 
@@ -28,7 +30,12 @@ export function setupInfoSheets({ app, image }) {
   }
 
   layer.addEventListener('click', event => {
-    if (event.target.closest('[data-info-close]')) close();
+    const command=event.target.closest('[data-item-command]');
+    if(command && itemCommand){
+      const run=itemCommand;
+      close();
+      run(command.dataset.itemCommand);
+    } else if (event.target.closest('[data-info-close]')) close();
   });
   layer.addEventListener('keydown', event => {
     if (event.key === 'Escape') { event.preventDefault(); close(); return; }
@@ -55,18 +62,30 @@ export function setupInfoSheets({ app, image }) {
   });
   layer.addEventListener('pointercancel', () => { dragY = null; });
 
-  return { open(kind, trigger) {
-    if (!['save', 'bonus'].includes(kind)) return;
-    opener = trigger;
-    layer.innerHTML = `<button class="info-scrim" data-info-close aria-label="Закрыть информацию" tabindex="-1"></button>
+  function show(kind,trigger,content){
+    opener=trigger;
+    layer.innerHTML = `<button class="info-scrim" data-info-close aria-label="Закрыть шторку" tabindex="-1"></button>
       <section class="info-sheet ${kind}-sheet" role="dialog" aria-modal="true" aria-labelledby="info-title" tabindex="-1">
         <button class="sheet-grip info-grip" data-info-close aria-label="Закрыть шторку"><span></span></button>
-        ${kind === 'save' ? `<button class="info-close" data-info-close aria-label="Закрыть шторку">${image('info/close.svg')}</button>` : ''}
-        <div class="info-sheet-body">${kind === 'save' ? saveContent() : bonusContent()}</div>
-        <footer class="info-sheet-footer"><button class="button primary" data-info-close>${kind === 'save' ? 'Закрыть' : 'Круто!'}</button><div class="home-indicator" aria-hidden="true"></div></footer>
+        ${content}
       </section>`;
     layer.hidden = false;
     app.inert = true;
     layer.querySelector('[role="dialog"]').focus({ preventScroll: true });
-  } };
+  }
+  return {
+    open(kind, trigger) {
+      if(!['save','bonus'].includes(kind))return;
+      show(kind,trigger,`${kind === 'save' ? `<button class="info-close" data-info-close aria-label="Закрыть шторку">${image('info/close.svg')}</button>` : ''}
+        <div class="info-sheet-body">${kind === 'save' ? saveContent() : bonusContent()}</div>
+        <footer class="info-sheet-footer"><button class="button primary" data-info-close>${kind === 'save' ? 'Закрыть' : 'Круто!'}</button><div class="home-indicator" aria-hidden="true"></div></footer>`);
+    },
+    openItemActions(trigger,title,isFavorite,onCommand){
+      itemCommand=onCommand;
+      show('item-actions',trigger,`<div class="info-sheet-body"><h2 id="info-title">${title}</h2>
+        <button data-item-command="favorite">${isFavorite?'Убрать из избранного':'Добавить в избранное'}</button>
+        <button data-item-command="remove">Удалить</button>
+        <button data-item-command="similar">Найти похожее</button></div><div class="ofx-home" aria-hidden="true"></div>`);
+    }
+  };
 }

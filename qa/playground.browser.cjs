@@ -38,6 +38,32 @@ const engine=process.env.QA_ENGINE||'chromium';
     assert.equal(await el('#config > :first-child').getAttribute('aria-label'),'Настройки экрана');
     assert.equal(await el('[data-path=preset],#save-name,#checklist,[data-pg=share]').count(),0);
 
+    const firstLine=el('.delivery-line').first();
+    const normalized=text=>text.replace(/\s+/g,' ').trim();
+    const lineText=async()=>normalized(await firstLine.innerText());
+    async function checkLine(){
+      const fee=Number(await path('ship.delivery').inputValue());
+      const expected=[fee+' ₽',await path('ship.timing').inputValue(),await path('ship.address').inputValue()].filter(Boolean).join(' · ');
+      assert.equal(await lineText(),normalized(expected));
+      assert.equal(await el('.ofx-next img').first().getAttribute('src'),'assets/figma/pickup-chevron.svg');
+      assert.equal(await el('.ofx-next').first().evaluate(n=>getComputedStyle(n).backgroundColor),'rgba(0, 0, 0, 0)');
+    }
+    assert.equal(await lineText(),'51 ₽ · 1–2 дня · Мирской переулок, 10');
+    assert.equal(await firstLine.evaluate(n=>n.offsetHeight),20);
+    const more=id=>el('.ofx-item-more[data-id="'+id+'"]');
+    await more('puma').click();
+    assert.deepEqual(await el('[data-item-command]').allTextContents(),['Добавить в избранное','Удалить','Найти похожее']);
+    await click('[data-item-command=favorite]');await more('puma').click();
+    assert.equal(await el('[data-item-command=favorite]').innerText(),'Убрать из избранного');
+    await click('[data-item-command=similar]');
+    assert.equal(await el('.checkout-recs h2').innerText(),'Похожие товары');
+    assert.equal(await el('.checkout-recs [data-action=add-recommendation][data-id=puma]').count(),0);
+    await click('.checkout-recs [data-action=add-recommendation][data-id=balance]');
+    await click('[data-action=all-recommendations]');
+    await click('.checkout-item [data-action=increase][data-id=balance]');
+    await more('balance').click();await click('[data-item-command=remove]');
+    assert.equal(await el('[data-product-id=balance]').count(),0);
+    assert.equal(await el('.checkout-item').count(),1);
     const geometry=()=>el('.ofx-pay').evaluate(node=>Array.from(node.children,element=>[element.offsetLeft,element.offsetWidth,element.offsetHeight]));
     const layout=await geometry();
     assert.deepEqual(layout,[[16,114,56],[136,223,52]]);
@@ -53,6 +79,8 @@ const engine=process.env.QA_ENGINE||'chromium';
     await click('[data-action=toggle-checkout-item][data-id=premiataLaces]');
     await assertSelectionOnPhotos();
     await fold('goods');await path('item.offer').check();await assertSelectionOnPhotos();
+    await more('puma').click();await el('.item-actions-sheet').waitFor();await p.keyboard.press('Escape');
+    assert(await el('#info-layer').isHidden());
     await click('[data-action=toggle-checkout-item][data-id=puma]');await assertSelectionOnPhotos();
     await click('[data-action=toggle-checkout-item][data-id=puma]');await path('item.offer').uncheck();
     const beforePromo=await total();await click('[data-action=promo-edit]');await el('#promo-code').fill('DEMO');await el('#promo-code').press('Enter');
@@ -74,14 +102,14 @@ const engine=process.env.QA_ENGINE||'chromium';
     assert.deepEqual(await logo.evaluate(n=>[n.offsetWidth,n.offsetHeight]),[19,18]);
     const subtotalWithoutFirstDelivery=await total()-Number(await path('ship.delivery').inputValue());
     for(const [id,name,file,fee] of [['fivepost','5Post','delivery/5post.png',19],['yandex','Яндекс','60d3d.png',1],['post','Почта России','delivery/139e1.png',120]]){
-      await path('pickup').selectOption(id);
+      await path('pickup').selectOption(id);await checkLine();
       assert.equal(await carrier.locator('strong').innerText(),name);
       assert.equal(await logo.getAttribute('src'),'assets/'+file);
       assert.deepEqual(await logo.evaluate(n=>[n.offsetWidth,n.offsetHeight]),[16,16]);
       assert.equal(await total(),subtotalWithoutFirstDelivery+fee);
     }
     for(const mode of ['courier','self']){
-      await path('method').selectOption(mode);assert.equal(await path('pickup').count(),0);
+      await path('method').selectOption(mode);await checkLine();assert.equal(await path('pickup').count(),0);
     }
     await path('method').selectOption('pickup');assert.equal(await path('pickup').inputValue(),'post');
     await click('.ofx-next');await click('[data-sheet=address]');
@@ -91,6 +119,17 @@ const engine=process.env.QA_ENGINE||'chromium';
     await click('[data-delivery-action=confirm-point]');assert(await el('#delivery-layer').isHidden());
     assert.equal(await path('pickup').inputValue(),'fivepost');
     assert.equal(await total(),subtotalWithoutFirstDelivery+19);
+    const originalAddress=await path('ship.address').inputValue();
+    await edit('ship.address','Санкт-Петербург, Большой проспект Петроградской стороны, дом 27, корпус 2');
+    assert(await firstLine.evaluate(n=>n.offsetHeight>20 && n.scrollWidth<=n.clientWidth));
+    await edit('ship.address',originalAddress);await checkLine();
+    const timing=await path('ship.timing').inputValue();
+    await edit('ship.delivery','0');await edit('ship.timing','');await checkLine();
+    assert.equal(await lineText(),'0 ₽ · '+originalAddress);
+    await edit('ship.delivery','19');await edit('ship.timing',timing);
+    await click('[data-pg=tab][value=promo]');await fold('discount');await edit('ship.discount','4');
+    assert.equal(await lineText(),'15 ₽ · '+timing+' · '+originalAddress);
+    await edit('ship.discount','0');
     for(const id of ['sbp','cash','sber','tbank','new-card','wallet']){
       await click('.ofx-pay .payment-logo');await click('.payment-option[data-method='+id+']');
       assert.deepEqual(await geometry(),layout);
