@@ -1,4 +1,4 @@
-import { makeCheckout } from './checkout-view.mjs?v=free-order-1';
+import { makeCheckout } from './checkout-view.mjs?v=photo-checkbox-1';
 import { createCheckout, catalog, basicItem, basicShipment, itemOf, shipOf, selectedIds, materialize, priceOrder, methods } from './scenarios.mjs?v=free-order-1';
 import { setupWorkbench } from './workbench.mjs?v=free-order-1';
 import { normalizePromoCode } from './promo.mjs?v=summary-promo-1';

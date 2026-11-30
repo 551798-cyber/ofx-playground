@@ -22,6 +22,16 @@ const engine=process.env.QA_ENGINE||'chromium';
       if(!await d.evaluate(n=>n.open))await d.locator('summary').click();
     }
     async function edit(key,value){await path(key).fill(value);await path(key).press('Enter');await path(key).press('Tab')}
+    async function assertSelectionOnPhotos(){
+      const positions=await el('.checkout-item').evaluateAll(items=>items.map(item=>{
+        const photo=item.querySelector('.checkout-image').getBoundingClientRect();
+        const check=item.querySelector('.ofx-select').getBoundingClientRect();
+        return {id:item.dataset.productId, anchored:Math.abs(check.left-photo.left)<1 && Math.abs(check.top-photo.top)<1 && check.right<=photo.right && check.bottom<=photo.bottom};
+      }));
+      assert(positions.length>0);
+      for(const {id,anchored} of positions)assert(anchored,'Чекбокс на фотографии: '+id);
+    }
+    await assertSelectionOnPhotos();
     assert.equal(await el('.checkout-item').count(),1);
     assert.deepEqual(await el('.pg-modes button').allTextContents(),['Playground','Preview']);
     assert.deepEqual(await el('#scenario h3').allTextContents(),['Активные функции','Правила расчёта']);
@@ -41,6 +51,10 @@ const engine=process.env.QA_ENGINE||'chromium';
     for(const delivery of await el('.ofx-delivery').all())assert.doesNotMatch(await delivery.innerText(),/Sport Plite|Владимир Петербургский/);
     await click('[data-action=toggle-checkout-item][data-id=premiataLaces]');assert.equal(await total(),base);
     await click('[data-action=toggle-checkout-item][data-id=premiataLaces]');
+    await assertSelectionOnPhotos();
+    await fold('goods');await path('item.offer').check();await assertSelectionOnPhotos();
+    await click('[data-action=toggle-checkout-item][data-id=puma]');await assertSelectionOnPhotos();
+    await click('[data-action=toggle-checkout-item][data-id=puma]');await path('item.offer').uncheck();
     const beforePromo=await total();await click('[data-action=promo-edit]');await el('#promo-code').fill('DEMO');await el('#promo-code').press('Enter');
     assert.equal(beforePromo-await total(),3000);
     await click('[data-action=bundle]');await click('[data-action=bundle-add]');await click('.bundle-close');
@@ -67,7 +81,7 @@ const engine=process.env.QA_ENGINE||'chromium';
     for(const [width,height] of [[320,568],[390,844],[1280,800]]){
       await p.setViewportSize({width,height});await p.screenshot({path:output+'/screen-'+width+'.png'});
       assert(await p.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth));
-      assert.deepEqual(await geometry(),layout);
+      await assertSelectionOnPhotos();assert.deepEqual(await geometry(),layout);
       await click('[data-pg=mode][value=preview]');assert(await el('.checkout-scroll').isVisible());await click('.pg-exit');
     }
     await p.waitForLoadState('networkidle');assert.deepEqual(errors,[]);console.log('PASS: direct checkout, discounts, delivery, informer combinations, payment methods, panels and preview');
