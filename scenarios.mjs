@@ -24,17 +24,16 @@ export const basicItem = id => ({
   title:catalog[id].title, photo:id, offer:false, parts:[...offerParts],
   stepper:true, guarantee:false, guaranteeOn:false
 });
-export const informerTypes = [
-  {id:'lower', label:'Есть цена дешевле', textField:'badgeText', colorField:'badgeColor', icon:'b0604.svg'},
-  {id:'restriction', label:'Без проверки и отказа', textField:'trusts', icon:'7b12a.svg'}
-];
-export function informerText(type, shipment) {
-  const text=shipment[type.textField]??type.label;
-  return Array.isArray(text)?text.join(' · '):text;
-}
+export const informerTypes = {
+  paid: {label:'Платный отказ', color:'#e8003e', icon:'7b12a.svg'},
+  faster: {label:'есть доставка быстрее', color:'#965eeb', icon:'informer-fast.svg'},
+  closer: {label:'есть ПВЗ ближе', color:'#c2c1be', icon:'b0604.svg'},
+  lower: {label:'есть цена дешевле', color:'#c2c1be', icon:'b0604.svg'},
+  restriction: {label:'без проверки и отказа', color:'#fca400', icon:'7b12a.svg'}
+};
 export const basicShipment = () => ({
   address:'Мирской переулок, 10', carrier:'Яндекс', delivery:100, timing:'',
-  badge:'none', badgeText:'есть цена дешевле', badgeColor:'#c2c1be', trusts:[deliveryTrusts[0]],
+  informer:'none', badge:'none', badgeText:'есть цена дешевле', badgeColor:'#c2c1be', trusts:[deliveryTrusts[0]],
   chips:false, labels:[...chipLabels], more:false, moreCount:3, discount:0
 });
 export const flags = () => ({
@@ -87,7 +86,7 @@ export function createPreset(i) {
   return s;
 }
 export const itemOf=(s,id)=>s.items[id] || basicItem(id);
-export const shipOf=(s,g)=>({informers:[],...basicShipment(),...s.shipping[g],...s.deliverySelections[g]});
+export const shipOf=(s,g)=>({...basicShipment(),...s.shipping[g],...s.deliverySelections[g]});
 export const groupsOf=(s,ids=s.cart)=>[...new Set(ids.map(id=>itemOf(s,id).group))];
 export const selectedIds=s=>s.cart.filter(id=>s.checkoutSelections[id]!==false);
 export function materialize(s, products) {

@@ -1,7 +1,7 @@
 import { deliveryLine } from './delivery-line.mjs';
-import { makeCheckout } from './checkout-view.mjs?v=delivery-actions-1';
-import { createCheckout, catalog, basicItem, basicShipment, itemOf, shipOf, selectedIds, materialize, priceOrder, methods } from './scenarios.mjs?v=free-order-1';
-import { setupWorkbench } from './workbench.mjs?v=sheet-preview-1';
+import { makeCheckout } from './checkout-view.mjs?v=informer-choice-1';
+import { createCheckout, catalog, basicItem, basicShipment, itemOf, shipOf, selectedIds, materialize, priceOrder, methods } from './scenarios.mjs?v=informer-choice-1';
+import { setupWorkbench } from './workbench.mjs?v=informer-choice-1';
 import { normalizePromoCode } from './promo.mjs?v=summary-promo-1';
 import { sellers as originalSellers, productRecommendations, demoPricing } from './content.js?v=recommendations-1';
 import { q1Product, q1Seller } from './q1-card-data.mjs?v=1';
@@ -493,7 +493,7 @@ async function start() {
   document.querySelector('#retry').hidden = true;
   message.textContent = 'Загружаем прототип…';
   try {
-    const response = await fetch('./assets.json?v=delivery-actions-1', { signal: AbortSignal.timeout(15000) });
+    const response = await fetch('./assets.json?v=informer-choice-1', { signal: AbortSignal.timeout(15000) });
     if (!response.ok) throw new Error('Asset manifest unavailable');
     const manifest = await response.json();
     const urls = [...new Set(manifest.assets.filter(a => a.kind === 'image' && a.used && (a.path.startsWith('assets/figma/') || !a.path.includes('/',7))).map(a => a.path))];

@@ -88,12 +88,37 @@ const engine=process.env.QA_ENGINE||'chromium';
     await click('[data-action=bundle]');await click('[data-action=bundle-add]');await click('.bundle-close');
     assert.equal(await el('.checkout-item').count(),3);
     await fold('shipping');
-    await path('informer.lower').check();await path('informer.restriction').check();
-    assert.equal(await el('.seller-group').first().locator('.ofx-badge').count(),2);
-    assert.equal(await el('.seller-group').last().locator('.ofx-badge').count(),0);
-    assert.match(await el('#scenario').innerText(),/без проверки и отказа/);
-    await path('informer.lower').uncheck();assert.equal(await el('.ofx-badge.lower').count(),0);
-    await path('informer.restriction').uncheck();assert.equal(await el('.ofx-badge').count(),0);
+    const informer=path('ship.informer'), badgeIn=(index)=>el('.seller-group').nth(index).locator('.ofx-badge');
+    const groups=await path('group').locator('option').evaluateAll(options=>options.map(option=>option.value));
+    const variants=[
+      ['paid','Платный отказ','rgb(232, 0, 62)','7b12a.svg'],
+      ['faster','есть доставка быстрее','rgb(150, 94, 235)','informer-fast.svg'],
+      ['closer','есть ПВЗ ближе','rgb(194, 193, 190)','b0604.svg'],
+      ['lower','есть цена дешевле','rgb(194, 193, 190)','b0604.svg'],
+      ['restriction','без проверки и отказа','rgb(252, 164, 0)','7b12a.svg']
+    ];
+    assert.equal(await informer.inputValue(),'none');
+    assert.deepEqual(await informer.locator('option').allTextContents(),['Без информера',...variants.map(v=>v[1])]);
+    for(const [id,label,color,icon] of variants){
+      await informer.selectOption(id);
+      assert.equal(await badgeIn(0).count(),1);assert.equal(await badgeIn(1).count(),0);
+      assert.equal(await badgeIn(0).innerText(),label);
+      const badgeType=await badgeIn(0).evaluate(node=>{
+        const style=getComputedStyle(node);
+        return [style.fontFamily.split(',')[0].replaceAll('"','').trim(),style.fontWeight,document.fonts.check('400 11px "Avito Sans Text"',node.textContent)];
+      });
+      assert.deepEqual(badgeType,['Avito Sans Text','400',true]);
+      assert.equal(await badgeIn(0).evaluate(n=>getComputedStyle(n).backgroundColor),color);
+      assert.equal(await badgeIn(0).locator('img').getAttribute('src'),'assets/figma/'+icon);
+      assert.deepEqual(await badgeIn(0).locator('img').evaluate(n=>[n.offsetWidth,n.offsetHeight]),[16,16]);
+      assert((await el('.pg-tags span').allTextContents()).includes(label));
+    }
+    await path('group').selectOption(groups[1]);await informer.selectOption('paid');
+    assert.equal(await badgeIn(0).innerText(),'без проверки и отказа');
+    assert.equal(await badgeIn(1).innerText(),'Платный отказ');
+    await informer.selectOption('none');await path('group').selectOption(groups[0]);
+    assert.equal(await informer.inputValue(),'restriction');
+    await informer.selectOption('none');assert.equal(await el('.ofx-badge').count(),0);
     await click('[data-pg=tab][value=order]');await fold('order-ship');
     assert.equal(await path('item.seller').count(),0);
     assert.deepEqual(await path('pickup').locator('option:not(:disabled)').allTextContents(),['5Post','Яндекс','Почта России']);
@@ -148,6 +173,6 @@ const engine=process.env.QA_ENGINE||'chromium';
       await assertSelectionOnPhotos();assert.deepEqual(await geometry(),layout);
       await click('[data-pg=mode][value=preview]');assert(await el('.checkout-scroll').isVisible());await click('.pg-exit');
     }
-    await p.waitForLoadState('networkidle');assert.deepEqual(errors,[]);console.log('PASS: direct checkout, discounts, delivery, informer combinations, payment methods, panels and preview');
+    await p.waitForLoadState('networkidle');assert.deepEqual(errors,[]);console.log('PASS: direct checkout, discounts, delivery, exclusive informers, payment methods, panels and preview');
   }finally{await b.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

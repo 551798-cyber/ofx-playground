@@ -2,6 +2,13 @@
   "version": 1,
   "assets": [
     {
+      "id": "ofx-informer-fast",
+      "path": "assets/figma/informer-fast.svg",
+      "kind": "image",
+      "used": true,
+      "source": "423:79613"
+    },
+    {
       "id": "pickup-5post",
       "path": "assets/delivery/5post.png",
       "kind": "image",

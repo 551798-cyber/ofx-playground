@@ -1,5 +1,5 @@
 import { pickupPoints, pickupFor } from './pickup-points.mjs';
-import { catalog, sequence, basicItem, itemOf, shipOf, groupsOf, methods, headerTrusts, deliveryTrusts, chipLabels, offerParts, informerTypes, informerText } from './scenarios.mjs?v=free-order-1';
+import { catalog, sequence, basicItem, itemOf, shipOf, groupsOf, methods, headerTrusts, deliveryTrusts, chipLabels, offerParts, informerTypes } from './scenarios.mjs?v=informer-choice-1';
 
 function setupWorkbench({s,paymentMethods,escape,render,totals,changeMethod,closeLayers}){
   const $=x=>document.querySelector(x);
@@ -45,10 +45,8 @@ function setupWorkbench({s,paymentMethods,escape,render,totals,changeMethod,clos
     const sh=shipOf(s,group),it=target&&itemOf(s,target);
     let shipping='',goods='';
     if(s.cart.length){
-      const badges=informerTypes.map(({id,label})=>toggle(label,'informer.'+id,sh.informers.includes(id))).join('');
-      shipping=fold('shipping','Промо доставки',shipmentChoice()+'<h4>Информеры</h4>'+badges+
-        (sh.informers.includes('lower')?input('Текст серой плашки','ship.badgeText',sh.badgeText,'text')+input('Цвет плашки','ship.badgeColor',sh.badgeColor,'color'):'')+
-        (sh.informers.includes('restriction')?partsEditor('Сообщение','ship.trusts',sh.trusts,2):'')+
+      const variants={none:'Без информера',...Object.fromEntries(Object.entries(informerTypes).map(([id,type])=>[id,type.label]))};
+      shipping=fold('shipping','Промо доставки',shipmentChoice()+select('Информер','ship.informer',variants,sh.informer)+
         toggle('Условия получения','ship.chips',sh.chips)+(sh.chips?partsEditor('Условие','ship.labels',sh.labels)+toggle('Показывать «Ещё»','ship.more',sh.more)+(sh.more?input('Количество в «Ещё»','ship.moreCount',sh.moreCount):''):''));
       goods=fold('goods','Промо товара',productChoice()+toggle('Подпись под названием','item.offer',it.offer)+
         (it.offer?partsEditor('Фрагмент','item.parts',it.parts):'')+
@@ -78,7 +76,7 @@ function setupWorkbench({s,paymentMethods,escape,render,totals,changeMethod,clos
     const items=s.cart.map(id=>itemOf(s,id));
     const active=[
       'Трасты над заказом',
-      ...shipments.flatMap(sh=>informerTypes.filter(type=>sh.informers.includes(type.id)).map(type=>informerText(type,sh))),
+      ...shipments.map(sh=>informerTypes[sh.informer]?.label),
       ...shipments.flatMap(sh=>sh.chips?sh.labels:[]),
       shipments.some(sh=>sh.chips&&sh.more)&&'Ещё условия получения',
       items.some(it=>it.offer)&&'Подпись товара', items.some(it=>it.stepper)&&'Счётчик количества',
@@ -121,9 +119,6 @@ function setupWorkbench({s,paymentMethods,escape,render,totals,changeMethod,clos
         values.length=size;
       }else values[Number(position)]=v.trim()||values[Number(position)];
       record[field]=values;
-    }else if(scope==='informer'){
-      const sh=s.shipping[group]=shipOf(s,group);
-      sh.informers=informerTypes.filter(type=>type.id===key?v:sh.informers.includes(type.id)).map(type=>type.id);
     }else if(scope==='quantity')s.quantities[target]=Math.max(1,Math.min(999,Math.floor(v)));
     else if(scope==='sellerBundle'){const seller=itemOf(s,target).seller;s.bundleSellers=s.bundleSellers.filter(id=>id!==seller);if(v)s.bundleSellers.push(seller)}
     else if(scope==='selected')s.checkoutSelections[target]=v;
@@ -134,6 +129,8 @@ function setupWorkbench({s,paymentMethods,escape,render,totals,changeMethod,clos
       it[key]=key==='title'?(v.trim()||it.title):v;
       if(key==='guarantee'&&!v)it.guaranteeOn=false;
       it.sale=Math.min(it.price,it.sale);
+    }else if(path==='ship.informer'){
+      if(v==='none'||Object.hasOwn(informerTypes,v))s.shipping[group].informer=v;
     }else if(scope==='ship'){
       const sh=s.shipping[group]=shipOf(s,group);delete s.deliverySelections[group];sh[key]=key==='moreCount'?Math.max(1,Math.min(99,Math.floor(v))):typeof v==='string'?(v.trim() || (key==='badgeText'?sh[key]:'')):v;
     }else if(scope==='flags'){s.flags[key]=typeof v==='string'?(v.trim()||s.flags[key]):v;if(key==='installments'&&!v)s.flags.installmentOn=false}
